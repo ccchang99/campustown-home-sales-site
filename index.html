@@ -164,21 +164,52 @@
 
     .q2-track {
       position: relative;
-      height: 1.15rem;
-      border-radius: 999px;
-      background: linear-gradient(to right, transparent calc(50% - 1px), #9fb3c8 50%, transparent calc(50% + 1px)), #e6edf3;
+      height: 1.5rem;
+      border-radius: 0.3rem;
+      background: #e6edf3;
     }
 
     .q2-bar {
       position: absolute;
-      top: 0;
-      height: 100%;
+      height: 0.45rem;
       min-width: 2px;
-      border-radius: 999px;
+      border-radius: 0 999px 999px 0;
       background: #2878bd;
     }
 
-    .q2-bar--highest {
+    .q2-bar--mean {
+      top: 0.2rem;
+    }
+
+    .q2-bar--median {
+      top: 0.85rem;
+      background: #c05621;
+    }
+
+    .q2-chart-key {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      margin: 0 0 0.75rem;
+      color: #486581;
+      font-size: 0.9rem;
+    }
+
+    .q2-key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .q2-key-swatch {
+      width: 0.85rem;
+      height: 0.55rem;
+      border-radius: 0.15rem;
+      background: #2878bd;
+    }
+
+    .q2-key-swatch--median {
       background: #c05621;
     }
 
@@ -255,12 +286,15 @@
       <p id="q2-answer" class="answer"></p>
       <p class="method">
         Mean and median use every sale in the CSV, with no price rule. The gap is
-        (mean minus median) divided by the median; the chart shows that percentage,
-        with bars extending right for positive gaps and left for negative gaps.
+        (mean minus median) divided by the median. Each city has mean and median price bars
+        on the same zero-based scale for comparing prices across cities.
       </p>
       <p id="q2-explanation" class="method"></p>
       <p id="q2-status" class="status" role="status">Loading sale data...</p>
-      <p class="chart-key"><span class="chart-key-swatch chart-key-swatch--q2" aria-hidden="true"></span>Largest positive gap</p>
+      <p class="q2-chart-key" aria-label="Chart legend">
+        <span class="q2-key-item"><span class="q2-key-swatch" aria-hidden="true"></span>Mean price</span>
+        <span class="q2-key-item"><span class="q2-key-swatch q2-key-swatch--median" aria-hidden="true"></span>Median price</span>
+      </p>
       <ol id="q2-chart" class="q2-chart" aria-label="Mean compared with median sale price by city"></ol>
     </section>
     <section class="question" aria-labelledby="q3-title">
@@ -443,7 +477,7 @@
       if (results.length === 0) throw new Error("No city sale prices were found.");
 
       const highest = results[0];
-      const maxAbsoluteGap = Math.max(...results.map((result) => Math.abs(result.gap))) || 1;
+      const maxPrice = Math.max(...results.flatMap((result) => [result.mean, result.median]));
       document.querySelector("#q2-answer").textContent =
         `${highest.city} has the largest positive gap: mean ${currency.format(highest.mean)} versus median ${currency.format(highest.median)}, or ${highest.gap.toFixed(1)}% above the median.`;
       document.querySelector("#q2-explanation").textContent =
@@ -462,12 +496,13 @@
         track.className = "q2-track";
         track.setAttribute("aria-hidden", "true");
 
-        const bar = document.createElement("span");
-        bar.className = result === highest ? "q2-bar q2-bar--highest" : "q2-bar";
-        const width = Math.abs(result.gap) / maxAbsoluteGap * 50;
-        bar.style.width = `${width}%`;
-        bar.style.left = result.gap < 0 ? `${50 - width}%` : "50%";
-        track.appendChild(bar);
+        const meanBar = document.createElement("span");
+        meanBar.className = "q2-bar q2-bar--mean";
+        meanBar.style.width = `${(result.mean / maxPrice) * 100}%`;
+        const medianBar = document.createElement("span");
+        medianBar.className = "q2-bar q2-bar--median";
+        medianBar.style.width = `${(result.median / maxPrice) * 100}%`;
+        track.append(meanBar, medianBar);
 
         const measures = document.createElement("span");
         measures.className = "q2-measures";
@@ -480,7 +515,7 @@
       });
 
       document.querySelector("#q2-status").textContent =
-        `Showing ${results.length} cities, based on all ${rows.length.toLocaleString("en-US")} sales.`;
+        `Showing ${results.length} cities, based on all ${rows.length.toLocaleString("en-US")} sales. Bars share a $0–${currency.format(maxPrice)} scale.`;
     }
 
     fetch(DATA_URL)

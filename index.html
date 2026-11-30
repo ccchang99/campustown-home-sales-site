@@ -127,82 +127,9 @@
       background: #c05621;
     }
 
-    .comparison-chart {
-      display: grid;
-      gap: 0.75rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .comparison-row {
-      display: grid;
-      grid-template-columns: minmax(7.5rem, 11rem) minmax(3rem, 1fr);
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .comparison-bars {
-      display: grid;
-      gap: 0.25rem;
-    }
-
-    .comparison-bar {
-      height: 0.65rem;
-      min-width: 2px;
-      border-radius: 999px;
-      background: #2878bd;
-    }
-
-    .comparison-bar--median {
-      background: #8aa6bd;
-    }
-
-    .comparison-bar--gap-leader {
-      background: #c05621;
-    }
-
-    .chart-key-swatch--mean {
-      background: #2878bd;
-    }
-
-    .chart-key-swatch--median {
-      background: #8aa6bd;
-    }
-
-    .city-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .table-scroll {
-      overflow-x: auto;
-      margin-top: 1.25rem;
-    }
-
-    .city-table th,
-    .city-table td {
-      padding: 0.65rem 0.5rem;
-      border-bottom: 1px solid #d9e2ec;
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    .city-table th:first-child,
-    .city-table td:first-child {
-      text-align: left;
-    }
-
-    .city-table th {
-      color: #334e68;
-    }
-
     .chart-key {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
       gap: 0.5rem;
       margin: 0 0 0.75rem;
       color: #486581;
@@ -234,23 +161,9 @@
         gap: 0.5rem;
       }
 
-      .comparison-row {
-        grid-template-columns: minmax(6.5rem, 8rem) minmax(2.5rem, 1fr);
-        gap: 0.5rem;
-      }
-
       .city,
       .value {
         font-size: 0.8rem;
-      }
-
-      .city-table {
-        font-size: 0.75rem;
-      }
-
-      .city-table th,
-      .city-table td {
-        padding: 0.55rem 0.2rem;
       }
     }
   </style>
@@ -276,32 +189,7 @@
     </section>
 
     <section class="question" aria-labelledby="q2-title">
-      <h2 id="q2-title">Q2. Which city's mean sale price is furthest above its median?</h2>
-      <p id="q2-answer" class="answer"></p>
-      <p id="q2-explanation" class="method"></p>
-      <p class="method">
-        Uses every sale price, including values below $10,000 and above $5,000,000.
-        The gap is (mean minus median) divided by the median.
-      </p>
-      <p class="chart-key">
-        <span class="chart-key-swatch chart-key-swatch--mean" aria-hidden="true"></span>Mean
-        <span class="chart-key-swatch chart-key-swatch--median" aria-hidden="true"></span>Median
-        <span class="chart-key-swatch" aria-hidden="true"></span>Largest gap city's mean
-      </p>
-      <ol id="q2-chart" class="comparison-chart" aria-label="Mean and median sale prices by city"></ol>
-      <div class="table-scroll">
-        <table class="city-table">
-          <thead>
-            <tr>
-              <th scope="col">City</th>
-              <th scope="col">Mean</th>
-              <th scope="col">Median</th>
-              <th scope="col">Gap</th>
-            </tr>
-          </thead>
-          <tbody id="q2-table"></tbody>
-        </table>
-      </div>
+      <h2 id="q2-title">Q2.</h2>
     </section>
     <section class="question" aria-labelledby="q3-title">
       <h2 id="q3-title">Q3.</h2>
@@ -341,12 +229,6 @@
       style: "currency",
       currency: "USD",
       minimumFractionDigits: 0,
-      maximumFractionDigits: 2
-    });
-    const exactCurrency = new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
 
@@ -399,22 +281,17 @@
         : values[middle];
     }
 
-    function groupPricesByCity(rows, includePrice) {
+    function buildChart(rows) {
       const byCity = new Map();
 
       rows.forEach((row) => {
         const price = Number(row.sale_price);
-        if (!row.city || !row.state || !Number.isFinite(price) || !includePrice(price)) return;
+        if (!row.city || !row.state || !Number.isFinite(price) || price < MINIMUM_PRICE) return;
         const city = `${row.city}, ${row.state}`;
         if (!byCity.has(city)) byCity.set(city, []);
         byCity.get(city).push(price);
       });
 
-      return byCity;
-    }
-
-    function buildQ1Chart(rows) {
-      const byCity = groupPricesByCity(rows, (price) => price >= MINIMUM_PRICE);
       const results = [...byCity.entries()]
         .map(([city, prices]) => {
           prices.sort((a, b) => a - b);
@@ -460,96 +337,16 @@
         `Showing ${results.length} cities, based on ${results.reduce((sum, result) => sum + result.count, 0).toLocaleString("en-US")} sales of $10,000 or more.`;
     }
 
-    function buildQ2Chart(rows) {
-      const byCity = groupPricesByCity(rows, () => true);
-      const results = [...byCity.entries()]
-        .map(([city, prices]) => {
-          prices.sort((a, b) => a - b);
-          const medianPrice = median(prices);
-          const meanPrice = prices.reduce((sum, price) => sum + price, 0) / prices.length;
-          return {
-            city,
-            count: prices.length,
-            mean: meanPrice,
-            median: medianPrice,
-            gap: (meanPrice - medianPrice) / medianPrice,
-            extremeSales: prices.filter((price) => price > 5000000).length,
-            maxPrice: prices[prices.length - 1]
-          };
-        })
-        .sort((a, b) => b.gap - a.gap || a.city.localeCompare(b.city));
-
-      if (results.length === 0) throw new Error("No city sale prices were found.");
-
-      const highestGap = results[0];
-      document.querySelector("#q2-answer").textContent =
-        `${highestGap.city} has the largest gap: mean ${exactCurrency.format(highestGap.mean)} vs. median ${exactCurrency.format(highestGap.median)}, or ${(highestGap.gap * 100).toFixed(2)}% above the median.`;
-      document.querySelector("#q2-explanation").textContent =
-        `A few very high-priced sales drive the gap: ${highestGap.city} has ${highestGap.extremeSales} sales above $5,000,000, with the highest at ${currency.format(highestGap.maxPrice)}. These extreme values pull the mean upward much more than the median.`;
-
-      const maxMean = Math.max(...results.map((result) => result.mean));
-      const chart = document.querySelector("#q2-chart");
-      const table = document.querySelector("#q2-table");
-      results.forEach((result) => {
-        const item = document.createElement("li");
-        item.className = "comparison-row";
-
-        const city = document.createElement("span");
-        city.className = "city";
-        city.textContent = result.city;
-
-        const bars = document.createElement("span");
-        bars.className = "comparison-bars";
-        bars.setAttribute("aria-label", `${result.city}: mean ${exactCurrency.format(result.mean)}, median ${exactCurrency.format(result.median)}`);
-
-        const meanBar = document.createElement("span");
-        meanBar.className = result === highestGap
-          ? "comparison-bar comparison-bar--gap-leader"
-          : "comparison-bar";
-        meanBar.style.width = `${(result.mean / maxMean) * 100}%`;
-        meanBar.setAttribute("aria-hidden", "true");
-
-        const medianBar = document.createElement("span");
-        medianBar.className = "comparison-bar comparison-bar--median";
-        medianBar.style.width = `${(result.median / maxMean) * 100}%`;
-        medianBar.setAttribute("aria-hidden", "true");
-        bars.append(meanBar, medianBar);
-        item.append(city, bars);
-        chart.appendChild(item);
-
-        const tableRow = document.createElement("tr");
-        const cityCell = document.createElement("th");
-        cityCell.scope = "row";
-        cityCell.textContent = result.city;
-        tableRow.appendChild(cityCell);
-        [
-          exactCurrency.format(result.mean),
-          exactCurrency.format(result.median),
-          `${(result.gap * 100).toFixed(2)}%`
-        ].forEach((value) => {
-          const cell = document.createElement("td");
-          cell.textContent = value;
-          tableRow.appendChild(cell);
-        });
-        table.appendChild(tableRow);
-      });
-    }
-
     fetch(DATA_URL)
       .then((response) => {
         if (!response.ok) throw new Error(`Could not load sale data (${response.status}).`);
         return response.text();
       })
-      .then((text) => {
-        const rows = parseCsv(text);
-        buildQ1Chart(rows);
-        buildQ2Chart(rows);
-      })
+      .then((text) => buildChart(parseCsv(text)))
       .catch((error) => {
         const status = document.querySelector("#status");
         status.classList.add("error");
         status.textContent = `Unable to load the sale data: ${error.message}`;
-        document.querySelector("#q2-answer").textContent = "Sale data could not be loaded.";
       });
   </script>
 </body>

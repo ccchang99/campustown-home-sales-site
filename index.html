@@ -143,6 +143,36 @@
       background: #c05621;
     }
 
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats-table caption {
+      margin-bottom: 0.5rem;
+      color: #334e68;
+      font-weight: 650;
+      text-align: left;
+    }
+
+    .stats-table th,
+    .stats-table td {
+      padding: 0.55rem 0.4rem;
+      border-bottom: 1px solid #d9e2ec;
+      text-align: right;
+    }
+
+    .stats-table th:first-child,
+    .stats-table td:first-child {
+      text-align: left;
+    }
+
+    .stats-table th {
+      color: #486581;
+      font-size: 0.9rem;
+    }
+
     footer {
       margin-top: 2rem;
     }
@@ -189,7 +219,27 @@
     </section>
 
     <section class="question" aria-labelledby="q2-title">
-      <h2 id="q2-title">Q2.</h2>
+      <h2 id="q2-title">Q2. Which city's mean sale price is furthest above its median, as a percent of the median?</h2>
+      <p id="q2-answer" class="answer"></p>
+      <p class="method">
+        Uses every reported sale price, with no price cutoff. Each bar shows
+        (mean minus median) divided by the median; the table lists both statistics for every city.
+      </p>
+      <p id="q2-explanation" class="method"></p>
+      <p id="q2-status" class="status" role="status">Loading sale data...</p>
+      <p class="chart-key"><span class="chart-key-swatch" aria-hidden="true"></span>Largest mean–median gap</p>
+      <ol id="q2-chart" class="chart" aria-label="Mean above median by city, as a percent of median"></ol>
+      <table class="stats-table">
+        <caption>Mean and median sale price by city</caption>
+        <thead>
+          <tr>
+            <th scope="col">City</th>
+            <th scope="col">Mean</th>
+            <th scope="col">Median</th>
+          </tr>
+        </thead>
+        <tbody id="q2-table"></tbody>
+      </table>
     </section>
     <section class="question" aria-labelledby="q3-title">
       <h2 id="q3-title">Q3.</h2>
@@ -229,6 +279,12 @@
       style: "currency",
       currency: "USD",
       minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    });
+    const currencyWithCents = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
 
@@ -337,16 +393,109 @@
         `Showing ${results.length} cities, based on ${results.reduce((sum, result) => sum + result.count, 0).toLocaleString("en-US")} sales of $10,000 or more.`;
     }
 
+    function buildQ2(rows) {
+      const byCity = new Map();
+
+      rows.forEach((row) => {
+        const price = Number(row.sale_price);
+        if (!row.city || !row.state || row.sale_price.trim() === "" || !Number.isFinite(price)) return;
+        const city = `${row.city}, ${row.state}`;
+        if (!byCity.has(city)) byCity.set(city, []);
+        byCity.get(city).push(price);
+      });
+
+      const results = [...byCity.entries()]
+        .map(([city, prices]) => {
+          prices.sort((a, b) => a - b);
+          const mean = prices.reduce((sum, price) => sum + price, 0) / prices.length;
+          const medianPrice = median(prices);
+          return {
+            city,
+            count: prices.length,
+            mean,
+            median: medianPrice,
+            gapPercent: ((mean - medianPrice) / medianPrice) * 100,
+            highestSale: prices[prices.length - 1]
+          };
+        })
+        .sort((a, b) => b.gapPercent - a.gapPercent || a.city.localeCompare(b.city));
+
+      if (results.length === 0) throw new Error("No valid sale prices were found.");
+
+      const highestGap = results[0];
+      document.querySelector("#q2-answer").textContent =
+        `${highestGap.city} has the largest gap: its mean of ${currencyWithCents.format(highestGap.mean)} is ${highestGap.gapPercent.toFixed(1)}% above its median of ${currencyWithCents.format(highestGap.median)}.`;
+      document.querySelector("#q2-explanation").textContent =
+        `The gap is driven by a reported sale of ${currencyWithCents.format(highestGap.highestSale)} in ${highestGap.city}, an extreme high-price value that pulls the mean up much more than the median. The data description warns that some sale prices are implausible, including values above $5 million.`;
+
+      const chart = document.querySelector("#q2-chart");
+      const table = document.querySelector("#q2-table");
+      results.forEach((result) => {
+        const item = document.createElement("li");
+        item.className = "chart-row";
+
+        const city = document.createElement("span");
+        city.className = "city";
+        city.textContent = result.city;
+
+        const track = document.createElement("span");
+        track.className = "bar-track";
+        track.setAttribute("aria-hidden", "true");
+
+        const bar = document.createElement("span");
+        bar.className = result === highestGap ? "bar bar--highest" : "bar";
+        bar.style.display = "block";
+        bar.style.width = `${Math.max(0, (result.gapPercent / highestGap.gapPercent) * 100)}%`;
+        track.appendChild(bar);
+
+        const value = document.createElement("span");
+        value.className = "value";
+        value.textContent = `${result.gapPercent.toFixed(1)}%`;
+
+        item.title = `${result.city}: mean ${currencyWithCents.format(result.mean)}, median ${currencyWithCents.format(result.median)}, gap ${result.gapPercent.toFixed(2)}%, from ${result.count.toLocaleString("en-US")} sales`;
+        item.append(city, track, value);
+        chart.appendChild(item);
+
+        const tableRow = document.createElement("tr");
+        [result.city, currencyWithCents.format(result.mean), currencyWithCents.format(result.median)].forEach((text) => {
+          const cell = document.createElement("td");
+          cell.textContent = text;
+          tableRow.appendChild(cell);
+        });
+        table.appendChild(tableRow);
+      });
+
+      document.querySelector("#q2-status").textContent =
+        `Showing ${results.length} cities from all ${results.reduce((sum, result) => sum + result.count, 0).toLocaleString("en-US")} sales, with no price cutoff.`;
+    }
+
+    function showError(selector, error) {
+      const status = document.querySelector(selector);
+      status.classList.add("error");
+      status.textContent = `Unable to load the sale data: ${error.message}`;
+    }
+
     fetch(DATA_URL)
       .then((response) => {
         if (!response.ok) throw new Error(`Could not load sale data (${response.status}).`);
         return response.text();
       })
-      .then((text) => buildChart(parseCsv(text)))
+      .then((text) => {
+        const rows = parseCsv(text);
+        try {
+          buildChart(rows);
+        } catch (error) {
+          showError("#status", error);
+        }
+        try {
+          buildQ2(rows);
+        } catch (error) {
+          showError("#q2-status", error);
+        }
+      })
       .catch((error) => {
-        const status = document.querySelector("#status");
-        status.classList.add("error");
-        status.textContent = `Unable to load the sale data: ${error.message}`;
+        showError("#status", error);
+        showError("#q2-status", error);
       });
   </script>
 </body>

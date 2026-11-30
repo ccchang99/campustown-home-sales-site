@@ -268,6 +268,151 @@
       color: #c05621;
     }
 
+    .q3-chart {
+      display: grid;
+      gap: 0.65rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .q3-chart-row {
+      display: grid;
+      grid-template-columns: minmax(7.5rem, 11rem) minmax(6rem, 1fr) minmax(11rem, auto);
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .q3-axis {
+      display: grid;
+      grid-template-columns: minmax(7.5rem, 11rem) minmax(6rem, 1fr) minmax(11rem, auto);
+      align-items: start;
+      gap: 0.75rem;
+      margin: 0 0 0.75rem;
+      color: #486581;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q3-axis-track {
+      position: relative;
+      height: 1.25rem;
+      border-bottom: 1px solid #9fb3c8;
+    }
+
+    .q3-axis-tick {
+      position: absolute;
+      bottom: 0;
+      height: 100%;
+      border-left: 1px solid #9fb3c8;
+    }
+
+    .q3-axis-value {
+      position: absolute;
+      top: 0;
+      white-space: nowrap;
+    }
+
+    .q3-axis-title {
+      padding-top: 0.2rem;
+    }
+
+    .q3-track {
+      position: relative;
+      height: 1.75rem;
+      background: repeating-linear-gradient(
+        to right,
+        #d9e2ec 0 1px,
+        transparent 1px calc(100% / var(--rank-steps))
+      );
+    }
+
+    .q3-connector {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: #9fb3c8;
+      transform: translateY(-50%);
+    }
+
+    .q3-connector--rank-one {
+      height: 3px;
+      background: #c05621;
+    }
+
+    .q3-marker {
+      position: absolute;
+      top: 50%;
+      width: 0.75rem;
+      height: 0.75rem;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px currentColor;
+      transform: translate(-50%, -50%);
+    }
+
+    .q3-marker--all {
+      border-radius: 50%;
+      background: #2878bd;
+      color: #2878bd;
+    }
+
+    .q3-marker--range {
+      border-radius: 0.1rem;
+      background: #2f855a;
+      color: #2f855a;
+    }
+
+    .q3-marker--rank-one {
+      background: #c05621;
+      color: #c05621;
+    }
+
+    .q3-measures {
+      color: #102a43;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q3-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 0 0 0.75rem;
+      color: #486581;
+      font-size: 0.9rem;
+    }
+
+    .q3-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .q3-legend-marker {
+      width: 0.65rem;
+      height: 0.65rem;
+      border: 1px solid #fff;
+      box-shadow: 0 0 0 1px currentColor;
+    }
+
+    .q3-legend-marker--all {
+      border-radius: 50%;
+      background: #2878bd;
+      color: #2878bd;
+    }
+
+    .q3-legend-marker--range {
+      border-radius: 0.1rem;
+      background: #2f855a;
+      color: #2f855a;
+    }
+
+    .q3-legend-line {
+      width: 1rem;
+      height: 3px;
+      background: #c05621;
+    }
+
     footer {
       margin-top: 2rem;
     }
@@ -321,6 +466,34 @@
       .q2-measures {
         font-size: 0.75rem;
       }
+
+      .q3-chart-row {
+        grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr);
+        gap: 0.4rem 0.5rem;
+      }
+
+      .q3-axis {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+      }
+
+      .q3-axis-track,
+      .q3-axis-title {
+        grid-column: 1;
+      }
+
+      .q3-axis-title {
+        text-align: center;
+      }
+
+      .q3-track,
+      .q3-measures {
+        grid-column: 1 / -1;
+      }
+
+      .q3-measures {
+        font-size: 0.75rem;
+      }
     }
   </style>
 </head>
@@ -362,7 +535,21 @@
       <ol id="q2-chart" class="q2-chart" aria-label="Mean and median sale price by city"></ol>
     </section>
     <section class="question" aria-labelledby="q3-title">
-      <h2 id="q3-title">Q3.</h2>
+      <h2 id="q3-title">Q3. Which cities change rank when implausible sale prices are excluded?</h2>
+      <p id="q3-answer" class="answer"></p>
+      <p class="method">
+        Mean sale prices are ranked once using all sales, then using only sales from $10,000
+        through $5,000,000, inclusive. Rank 1 is the highest mean; ties are broken by city name.
+        The data description identifies prices outside this range as implausible.
+      </p>
+      <p id="q3-status" class="status" role="status">Loading sale data...</p>
+      <div class="q3-legend" aria-label="Chart legend">
+        <span class="q3-legend-item"><span class="q3-legend-marker q3-legend-marker--all" aria-hidden="true"></span>All prices</span>
+        <span class="q3-legend-item"><span class="q3-legend-marker q3-legend-marker--range" aria-hidden="true"></span>$10,000–$5,000,000</span>
+        <span class="q3-legend-item"><span class="q3-legend-line" aria-hidden="true"></span><span id="q3-highlight-label">Rank 1 using all prices</span></span>
+      </div>
+      <div id="q3-axis" class="q3-axis" role="group" aria-label="Mean sale price rank scale"></div>
+      <ol id="q3-chart" class="q3-chart" aria-label="City rank movement by mean sale price"></ol>
     </section>
     <section class="question" aria-labelledby="q4-title">
       <h2 id="q4-title">Q4.</h2>
@@ -618,6 +805,145 @@
         `Showing ${results.length} cities, based on all ${rows.length.toLocaleString("en-US")} sales.`;
     }
 
+    function buildQ3(rows) {
+      const byCity = new Map();
+
+      rows.forEach((row) => {
+        const price = Number(row.sale_price);
+        if (!row.city || !row.state || row.sale_price === "" || !Number.isFinite(price)) {
+          throw new Error("A CSV row has a missing city, state, or valid sale price.");
+        }
+
+        const city = `${row.city}, ${row.state}`;
+        if (!byCity.has(city)) {
+          byCity.set(city, {
+            all: { sum: 0, count: 0 },
+            inRange: { sum: 0, count: 0 }
+          });
+        }
+
+        const citySales = byCity.get(city);
+        citySales.all.sum += price;
+        citySales.all.count += 1;
+        if (price >= MINIMUM_PRICE && price <= 5000000) {
+          citySales.inRange.sum += price;
+          citySales.inRange.count += 1;
+        }
+      });
+
+      const results = [...byCity.entries()].map(([city, sales]) => {
+        if (sales.inRange.count === 0) {
+          throw new Error(`${city} has no sales within the requested price range.`);
+        }
+        return {
+          city,
+          allMean: sales.all.sum / sales.all.count,
+          rangeMean: sales.inRange.sum / sales.inRange.count,
+          rangeCount: sales.inRange.count
+        };
+      });
+
+      const allRanked = [...results].sort(
+        (a, b) => b.allMean - a.allMean || a.city.localeCompare(b.city)
+      );
+      const rangeRanked = [...results].sort(
+        (a, b) => b.rangeMean - a.rangeMean || a.city.localeCompare(b.city)
+      );
+      const allRanks = new Map(allRanked.map((result, index) => [result.city, index + 1]));
+      const rangeRanks = new Map(rangeRanked.map((result, index) => [result.city, index + 1]));
+      const changed = allRanked.filter(
+        (result) => allRanks.get(result.city) !== rangeRanks.get(result.city)
+      );
+      const topCity = allRanked[0].city;
+
+      document.querySelector("#q3-answer").textContent = changed.length
+        ? `${changed.length} of ${results.length} cities change rank: ${changed.map((result) => {
+          const before = allRanks.get(result.city);
+          const after = rangeRanks.get(result.city);
+          const movement = after > before ? "fell" : "rose";
+          const positions = Math.abs(after - before);
+          return `${result.city} ${movement} ${positions} ${positions === 1 ? "position" : "positions"} (#${before} to #${after})`;
+        }).join("; ")}.`
+        : `No cities change rank across ${results.length} cities.`;
+
+      const axis = document.querySelector("#q3-axis");
+      const axisTrack = document.createElement("div");
+      axisTrack.className = "q3-axis-track";
+      const axisRanks = [...new Set([1, Math.ceil(results.length / 2), results.length])];
+      axisRanks.forEach((rank) => {
+        const tick = document.createElement("span");
+        tick.className = "q3-axis-tick";
+        tick.style.left = `${((rank - 1) / (results.length - 1)) * 100}%`;
+        const value = document.createElement("span");
+        value.className = "q3-axis-value";
+        value.textContent = `#${rank}`;
+        value.style.left = "0";
+        value.style.transform = rank === 1
+          ? "none"
+          : rank === results.length
+            ? "translateX(-100%)"
+            : "translateX(-50%)";
+        tick.appendChild(value);
+        axisTrack.appendChild(tick);
+      });
+      const axisTitle = document.createElement("span");
+      axisTitle.className = "q3-axis-title";
+      axisTitle.textContent = "Rank (1 = highest mean)";
+      axis.append(document.createElement("span"), axisTrack, axisTitle);
+      document.querySelector("#q3-highlight-label").textContent =
+        `Rank 1 using all prices: ${topCity}`;
+
+      const chart = document.querySelector("#q3-chart");
+      allRanked.forEach((result, index) => {
+        const allRank = index + 1;
+        const rangeRank = rangeRanks.get(result.city);
+        const isRankOne = allRank === 1;
+        const item = document.createElement("li");
+        item.className = "q3-chart-row";
+
+        const city = document.createElement("span");
+        city.className = "city";
+        city.textContent = result.city;
+
+        const track = document.createElement("span");
+        track.className = "q3-track";
+        track.style.setProperty("--rank-steps", results.length - 1);
+        track.setAttribute("aria-hidden", "true");
+
+        const allPosition = ((allRank - 1) / (results.length - 1)) * 100;
+        const rangePosition = ((rangeRank - 1) / (results.length - 1)) * 100;
+        const connector = document.createElement("span");
+        connector.className = isRankOne ? "q3-connector q3-connector--rank-one" : "q3-connector";
+        connector.style.left = `${Math.min(allPosition, rangePosition)}%`;
+        connector.style.width = `${Math.abs(rangePosition - allPosition)}%`;
+        track.appendChild(connector);
+        [
+          { type: "all", rank: allRank, position: allPosition },
+          { type: "range", rank: rangeRank, position: rangePosition }
+        ].forEach((measure) => {
+          const marker = document.createElement("span");
+          marker.className = `q3-marker q3-marker--${measure.type}${isRankOne ? " q3-marker--rank-one" : ""}`;
+          marker.style.left = `${measure.position}%`;
+          marker.title = `${measure.type === "all" ? "All prices" : "$10,000–$5,000,000"}: rank #${measure.rank}`;
+          track.appendChild(marker);
+        });
+
+        const measures = document.createElement("span");
+        measures.className = "q3-measures";
+        const movement = rangeRank - allRank;
+        measures.textContent = `#${allRank} → #${rangeRank} · ${
+          movement === 0 ? "no change" : `${movement > 0 ? "down" : "up"} ${Math.abs(movement)}`
+        }`;
+
+        item.title = `${result.city}: all prices rank #${allRank}; in-range prices rank #${rangeRank}; ${result.rangeCount.toLocaleString("en-US")} in-range sales`;
+        item.append(city, track, measures);
+        chart.appendChild(item);
+      });
+
+      document.querySelector("#q3-status").textContent =
+        `Ranks for ${results.length} cities use all ${rows.length.toLocaleString("en-US")} sales and ${results.reduce((sum, result) => sum + result.rangeCount, 0).toLocaleString("en-US")} sales in the requested price range.`;
+    }
+
     fetch(DATA_URL)
       .then((response) => {
         if (!response.ok) throw new Error(`Could not load sale data (${response.status}).`);
@@ -627,9 +953,10 @@
         const rows = parseCsv(text);
         buildChart(rows);
         buildQ2(rows);
+        buildQ3(rows);
       })
       .catch((error) => {
-        ["#status", "#q2-status"].forEach((selector) => {
+        ["#status", "#q2-status", "#q3-status"].forEach((selector) => {
           const status = document.querySelector(selector);
           status.classList.add("error");
           status.textContent = `Unable to load the sale data: ${error.message}`;

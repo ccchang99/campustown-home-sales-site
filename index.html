@@ -143,10 +143,6 @@
       background: #c05621;
     }
 
-    .chart-key-swatch--q2 {
-      background: #c05621;
-    }
-
     .q2-chart {
       display: grid;
       gap: 0.65rem;
@@ -162,24 +158,74 @@
       gap: 0.75rem;
     }
 
-    .q2-track {
-      position: relative;
-      height: 1.15rem;
-      border-radius: 999px;
-      background: linear-gradient(to right, transparent calc(50% - 1px), #9fb3c8 50%, transparent calc(50% + 1px)), #e6edf3;
+    .q2-axis {
+      display: grid;
+      grid-template-columns: minmax(7.5rem, 11rem) minmax(5rem, 1fr) minmax(16rem, 1.8fr);
+      align-items: start;
+      gap: 0.75rem;
+      margin: 0 0 0.75rem;
+      color: #486581;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
     }
 
-    .q2-bar {
+    .q2-axis-track {
+      position: relative;
+      height: 2rem;
+      border-bottom: 1px solid #9fb3c8;
+    }
+
+    .q2-axis-tick {
+      position: absolute;
+      bottom: 0;
+      height: 100%;
+      border-left: 1px solid #9fb3c8;
+    }
+
+    .q2-axis-value {
       position: absolute;
       top: 0;
-      height: 100%;
-      min-width: 2px;
-      border-radius: 999px;
-      background: #2878bd;
+      white-space: nowrap;
     }
 
-    .q2-bar--highest {
+    .q2-axis-title {
+      padding-top: 0.2rem;
+    }
+
+    .q2-track {
+      position: relative;
+      height: 1.75rem;
+      background: repeating-linear-gradient(to right, #d9e2ec 0 1px, transparent 1px 25%);
+    }
+
+    .q2-connector {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: #9fb3c8;
+      transform: translateY(-50%);
+    }
+
+    .q2-marker {
+      position: absolute;
+      top: 50%;
+      width: 0.75rem;
+      height: 0.75rem;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px currentColor;
+      transform: translate(-50%, -50%);
+    }
+
+    .q2-marker--median {
+      border-radius: 50%;
+      background: #2878bd;
+      color: #2878bd;
+    }
+
+    .q2-marker--mean {
+      border-radius: 0.1rem;
       background: #c05621;
+      color: #c05621;
     }
 
     .q2-measures {
@@ -188,8 +234,38 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .q2-gap {
-      font-weight: 700;
+    .q2-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 0 0 0.75rem;
+      color: #486581;
+      font-size: 0.9rem;
+    }
+
+    .q2-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .q2-legend-marker {
+      width: 0.65rem;
+      height: 0.65rem;
+      border: 1px solid #fff;
+      box-shadow: 0 0 0 1px currentColor;
+    }
+
+    .q2-legend-marker--median {
+      border-radius: 50%;
+      background: #2878bd;
+      color: #2878bd;
+    }
+
+    .q2-legend-marker--mean {
+      border-radius: 0.1rem;
+      background: #c05621;
+      color: #c05621;
     }
 
     footer {
@@ -220,7 +296,25 @@
         gap: 0.4rem 0.5rem;
       }
 
+      .q2-axis {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+      }
+
+      .q2-axis-track,
+      .q2-axis-title {
+        grid-column: 1;
+      }
+
+      .q2-axis-title {
+        text-align: center;
+      }
+
       .q2-track {
+        grid-column: 1 / -1;
+      }
+
+      .q2-measures {
         grid-column: 1 / -1;
       }
 
@@ -255,13 +349,17 @@
       <p id="q2-answer" class="answer"></p>
       <p class="method">
         Mean and median use every sale in the CSV, with no price rule. The gap is
-        (mean minus median) divided by the median; the chart shows that percentage,
-        with bars extending right for positive gaps and left for negative gaps.
+        (mean minus median) divided by the median. Each city's mean and median are
+        plotted on the same sale-price axis.
       </p>
       <p id="q2-explanation" class="method"></p>
       <p id="q2-status" class="status" role="status">Loading sale data...</p>
-      <p class="chart-key"><span class="chart-key-swatch chart-key-swatch--q2" aria-hidden="true"></span>Largest positive gap</p>
-      <ol id="q2-chart" class="q2-chart" aria-label="Mean compared with median sale price by city"></ol>
+      <div class="q2-legend" aria-label="Chart legend">
+        <span class="q2-legend-item"><span class="q2-legend-marker q2-legend-marker--median" aria-hidden="true"></span>Median</span>
+        <span class="q2-legend-item"><span class="q2-legend-marker q2-legend-marker--mean" aria-hidden="true"></span>Mean</span>
+      </div>
+      <div id="q2-axis" class="q2-axis" role="group" aria-label="Sale price axis in US dollars"></div>
+      <ol id="q2-chart" class="q2-chart" aria-label="Mean and median sale price by city"></ol>
     </section>
     <section class="question" aria-labelledby="q3-title">
       <h2 id="q3-title">Q3.</h2>
@@ -443,11 +541,37 @@
       if (results.length === 0) throw new Error("No city sale prices were found.");
 
       const highest = results[0];
-      const maxAbsoluteGap = Math.max(...results.map((result) => Math.abs(result.gap))) || 1;
+      const maxPrice = Math.max(...results.flatMap((result) => [result.mean, result.median]));
       document.querySelector("#q2-answer").textContent =
         `${highest.city} has the largest positive gap: mean ${currency.format(highest.mean)} versus median ${currency.format(highest.median)}, or ${highest.gap.toFixed(1)}% above the median.`;
       document.querySelector("#q2-explanation").textContent =
         `In ${highest.city}, ${highest.highTailCount.toLocaleString("en-US")} of ${highest.count.toLocaleString("en-US")} sales were at least twice the median, and the highest sale was ${currency.format(highest.maximum)} (${(highest.maximum / highest.median).toFixed(1)} times the median). These high-end prices pull the mean upward more than they affect the median.`;
+
+      const axis = document.querySelector("#q2-axis");
+      const axisTrack = document.createElement("div");
+      axisTrack.className = "q2-axis-track";
+      for (let index = 0; index <= 4; index += 1) {
+        const tick = document.createElement("span");
+        tick.className = "q2-axis-tick";
+        const position = index * 25;
+        tick.style.left = `${position}%`;
+        const value = document.createElement("span");
+        value.className = "q2-axis-value";
+        value.textContent = new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          notation: "compact",
+          maximumFractionDigits: 1
+        }).format(maxPrice * index / 4);
+        value.style.left = "0";
+        value.style.transform = index === 0 ? "none" : index === 4 ? "translateX(-100%)" : "translateX(-50%)";
+        tick.appendChild(value);
+        axisTrack.appendChild(tick);
+      }
+      const axisTitle = document.createElement("span");
+      axisTitle.className = "q2-axis-title";
+      axisTitle.textContent = "Sale price (USD)";
+      axis.append(document.createElement("span"), axisTrack, axisTitle);
 
       const chart = document.querySelector("#q2-chart");
       results.forEach((result) => {
@@ -462,17 +586,28 @@
         track.className = "q2-track";
         track.setAttribute("aria-hidden", "true");
 
-        const bar = document.createElement("span");
-        bar.className = result === highest ? "q2-bar q2-bar--highest" : "q2-bar";
-        const width = Math.abs(result.gap) / maxAbsoluteGap * 50;
-        bar.style.width = `${width}%`;
-        bar.style.left = result.gap < 0 ? `${50 - width}%` : "50%";
-        track.appendChild(bar);
+        const medianPosition = result.median / maxPrice * 100;
+        const meanPosition = result.mean / maxPrice * 100;
+        const connector = document.createElement("span");
+        connector.className = "q2-connector";
+        connector.style.left = `${Math.min(medianPosition, meanPosition)}%`;
+        connector.style.width = `${Math.abs(meanPosition - medianPosition)}%`;
+        track.appendChild(connector);
+        [
+          { type: "median", value: result.median, position: medianPosition },
+          { type: "mean", value: result.mean, position: meanPosition }
+        ].forEach((measure) => {
+          const marker = document.createElement("span");
+          marker.className = `q2-marker q2-marker--${measure.type}`;
+          marker.style.left = `${measure.position}%`;
+          marker.title = `${measure.type === "mean" ? "Mean" : "Median"}: ${currency.format(measure.value)}`;
+          track.appendChild(marker);
+        });
 
         const measures = document.createElement("span");
         measures.className = "q2-measures";
-        measures.innerHTML =
-          `Mean ${currency.format(result.mean)} · Median ${currency.format(result.median)} · <span class="q2-gap">${result.gap >= 0 ? "+" : ""}${result.gap.toFixed(1)}%</span>`;
+        measures.textContent =
+          `Mean ${currency.format(result.mean)} · Median ${currency.format(result.median)} · ${result.gap >= 0 ? "+" : ""}${result.gap.toFixed(1)}%`;
 
         item.title = `${result.city}: mean ${currency.format(result.mean)}, median ${currency.format(result.median)}, gap ${result.gap.toFixed(1)}% from ${result.count.toLocaleString("en-US")} sales`;
         item.append(city, track, measures);

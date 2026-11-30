@@ -413,6 +413,152 @@
       background: #c05621;
     }
 
+    .q4-chart,
+    .q5-chart {
+      display: grid;
+      gap: 0.65rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .q4-chart-row,
+    .q4-axis {
+      display: grid;
+      grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr) minmax(5.5rem, auto);
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .q4-axis,
+    .q5-axis {
+      margin: 0 0 0.75rem;
+      color: #486581;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q4-axis-track,
+    .q5-axis-track {
+      position: relative;
+      height: 1.75rem;
+      border-bottom: 1px solid #9fb3c8;
+    }
+
+    .q4-axis-tick,
+    .q5-axis-tick {
+      position: absolute;
+      bottom: 0;
+      height: 100%;
+      border-left: 1px solid #9fb3c8;
+    }
+
+    .q4-axis-value,
+    .q5-axis-value {
+      position: absolute;
+      top: 0;
+      white-space: nowrap;
+    }
+
+    .q4-axis-title,
+    .q5-axis-title {
+      grid-column: 1 / -1;
+      padding-top: 0.2rem;
+      text-align: center;
+    }
+
+    .q4-track {
+      position: relative;
+      height: 1.4rem;
+      background: repeating-linear-gradient(to right, #d9e2ec 0 1px, transparent 1px 25%);
+    }
+
+    .q4-track::before {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      border-left: 2px solid #627d98;
+      content: "";
+    }
+
+    .q4-bar {
+      position: absolute;
+      top: 0.2rem;
+      height: 1rem;
+      border-radius: 0.2rem;
+    }
+
+    .q4-bar--increase {
+      background: #2f855a;
+    }
+
+    .q4-bar--decrease {
+      background: #c05621;
+    }
+
+    .q5-chart-row,
+    .q5-axis {
+      display: grid;
+      grid-template-columns: minmax(10rem, 15rem) minmax(7rem, 1fr) minmax(13rem, 1.5fr);
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .q5-track {
+      position: relative;
+      height: 2rem;
+      background: repeating-linear-gradient(to right, #d9e2ec 0 1px, transparent 1px 25%);
+    }
+
+    .q5-whisker {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: #486581;
+      transform: translateY(-50%);
+    }
+
+    .q5-cap {
+      position: absolute;
+      top: 25%;
+      height: 50%;
+      border-left: 2px solid #486581;
+    }
+
+    .q5-box {
+      position: absolute;
+      top: 20%;
+      height: 60%;
+      min-width: 2px;
+      border: 1px solid #1d5e91;
+      border-radius: 0.2rem;
+      background: #78b7df;
+    }
+
+    .q5-box--fastest {
+      border-color: #276749;
+      background: #68b58b;
+    }
+
+    .q5-box--slowest {
+      border-color: #9c4221;
+      background: #edaa78;
+    }
+
+    .q5-median {
+      position: absolute;
+      top: 15%;
+      height: 70%;
+      border-left: 2px solid #102a43;
+    }
+
+    .q5-measures {
+      color: #102a43;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
     footer {
       margin-top: 2rem;
     }
@@ -494,6 +640,59 @@
       .q3-measures {
         font-size: 0.75rem;
       }
+
+      .q4-chart-row,
+      .q4-axis {
+        grid-template-columns: minmax(0, 1fr) minmax(4.5rem, auto);
+        gap: 0.4rem 0.5rem;
+      }
+
+      .q4-chart-row > .city,
+      .q4-axis-title {
+        grid-column: 1 / -1;
+      }
+
+      .q4-axis > :first-child,
+      .q5-axis > :first-child {
+        display: none;
+      }
+
+      .q4-axis-track {
+        grid-column: 1 / -1;
+      }
+
+      .q4-axis-title {
+        text-align: center;
+      }
+
+      .q4-track {
+        grid-column: 1;
+      }
+
+      .q4-chart-row > .value {
+        grid-column: 2;
+      }
+
+      .q5-chart-row,
+      .q5-axis {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.3rem;
+      }
+
+      .q5-track,
+      .q5-measures,
+      .q5-axis-track,
+      .q5-axis-title {
+        grid-column: 1;
+      }
+
+      .q5-axis-title {
+        text-align: center;
+      }
+
+      .q5-measures {
+        font-size: 0.75rem;
+      }
     }
   </style>
 </head>
@@ -552,10 +751,29 @@
       <ol id="q3-chart" class="q3-chart" aria-label="City rank movement by mean sale price"></ol>
     </section>
     <section class="question" aria-labelledby="q4-title">
-      <h2 id="q4-title">Q4.</h2>
+      <h2 id="q4-title">Q4. For each campus area, what was the percent change in median sale price from 2024 to 2025?</h2>
+      <p id="q4-answer" class="answer"></p>
+      <p class="method">
+        Each campus area's median is calculated separately for 2024 and 2025 sales, then compared
+        as (2025 median − 2024 median) ÷ 2024 median. Prices below $10,000 or above $5,000,000
+        are excluded as implausible; years come from the sale date.
+      </p>
+      <p id="q4-status" class="status" role="status">Loading sale data...</p>
+      <div id="q4-axis" class="q4-axis" role="group" aria-label="Percent change scale, with zero at the center"></div>
+      <ol id="q4-chart" class="q4-chart" aria-label="Percent change in median sale price by campus area from 2024 to 2025"></ol>
     </section>
     <section class="question" aria-labelledby="q5-title">
-      <h2 id="q5-title">Q5.</h2>
+      <h2 id="q5-title">Q5. For each campus area, what is the median days on market?</h2>
+      <p id="q5-answer" class="answer"></p>
+      <p class="method">
+        Days on market is the number of days from listing to contract. Rows missing either date
+        are excluded; same-day contracts count as 0 days. Boxes show the 25th–75th percentiles,
+        quartiles are medians of the lower and upper halves, whiskers extend to the furthest values
+        within 1.5 × the interquartile range, and outliers are counted but not plotted.
+      </p>
+      <p id="q5-status" class="status" role="status">Loading sale data...</p>
+      <div id="q5-axis" class="q5-axis" role="group" aria-label="Days on market scale"></div>
+      <ol id="q5-chart" class="q5-chart" aria-label="Days-on-market box plots by campus area"></ol>
     </section>
     <section class="question" aria-labelledby="q6-title">
       <h2 id="q6-title">Q6.</h2>
@@ -588,6 +806,7 @@
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
     });
+    const dayNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
     function parseCsv(text) {
       const rows = [];
@@ -944,6 +1163,227 @@
         `Ranks for ${results.length} cities use all ${rows.length.toLocaleString("en-US")} sales and ${results.reduce((sum, result) => sum + result.rangeCount, 0).toLocaleString("en-US")} sales in the requested price range.`;
     }
 
+    function buildQ4(rows) {
+      const byAreaYear = new Map();
+      rows.forEach((row) => {
+        const year = row.sale_date.slice(0, 4);
+        if (year !== "2024" && year !== "2025") return;
+        const price = Number(row.sale_price);
+        if (!row.university || !Number.isFinite(price)) {
+          throw new Error("A 2024 or 2025 CSV row has a missing campus area or valid sale price.");
+        }
+        if (price < MINIMUM_PRICE || price > 5000000) return;
+
+        if (!byAreaYear.has(row.university)) {
+          byAreaYear.set(row.university, { "2024": [], "2025": [] });
+        }
+        byAreaYear.get(row.university)[year].push(price);
+      });
+
+      const results = [...byAreaYear.entries()].map(([area, prices]) => {
+        if (prices["2024"].length === 0 || prices["2025"].length === 0) {
+          throw new Error(`${area} does not have eligible sales in both 2024 and 2025.`);
+        }
+        prices["2024"].sort((a, b) => a - b);
+        prices["2025"].sort((a, b) => a - b);
+        const median2024 = median(prices["2024"]);
+        const median2025 = median(prices["2025"]);
+        return {
+          area,
+          median2024,
+          median2025,
+          change: ((median2025 - median2024) / median2024) * 100,
+          count2024: prices["2024"].length,
+          count2025: prices["2025"].length
+        };
+      }).sort((a, b) => b.change - a.change || a.area.localeCompare(b.area));
+
+      if (results.length === 0) throw new Error("No eligible 2024 or 2025 sale prices were found.");
+
+      const largestIncrease = results[0];
+      const decreases = results.filter((result) => result.change < 0);
+      const decreasesText = decreases.length
+        ? `Decreases: ${decreases.map((result) => `${result.area} (${result.change.toFixed(1)}%)`).join("; ")}.`
+        : "No campus areas had a decrease.";
+      document.querySelector("#q4-answer").textContent =
+        `The largest increase was in ${largestIncrease.area} (+${largestIncrease.change.toFixed(1)}%). ${decreasesText}`;
+
+      const maxChange = Math.max(...results.map((result) => Math.abs(result.change)));
+      const scale = Math.max(5, Math.ceil(maxChange / 5) * 5);
+      const axis = document.querySelector("#q4-axis");
+      const axisTrack = document.createElement("div");
+      axisTrack.className = "q4-axis-track";
+      [-scale, -scale / 2, 0, scale / 2, scale].forEach((value, index) => {
+        const tick = document.createElement("span");
+        tick.className = "q4-axis-tick";
+        tick.style.left = `${index * 25}%`;
+        const label = document.createElement("span");
+        label.className = "q4-axis-value";
+        label.textContent = `${value > 0 ? "+" : ""}${value}%`;
+        label.style.left = "0";
+        label.style.transform = index === 0 ? "none" : index === 4 ? "translateX(-100%)" : "translateX(-50%)";
+        tick.appendChild(label);
+        axisTrack.appendChild(tick);
+      });
+      const axisTitle = document.createElement("span");
+      axisTitle.className = "q4-axis-title";
+      axisTitle.textContent = "Percent change in median sale price";
+      axis.append(document.createElement("span"), axisTrack, axisTitle);
+
+      const chart = document.querySelector("#q4-chart");
+      results.forEach((result) => {
+        const item = document.createElement("li");
+        item.className = "q4-chart-row";
+        const area = document.createElement("span");
+        area.className = "city";
+        area.textContent = result.area;
+
+        const track = document.createElement("span");
+        track.className = "q4-track";
+        track.setAttribute("aria-hidden", "true");
+        const bar = document.createElement("span");
+        const width = Math.abs(result.change) / scale * 50;
+        bar.className = `q4-bar q4-bar--${result.change < 0 ? "decrease" : "increase"}`;
+        bar.style.left = `${result.change < 0 ? 50 - width : 50}%`;
+        bar.style.width = `${width}%`;
+        track.appendChild(bar);
+
+        const value = document.createElement("span");
+        value.className = "value";
+        value.textContent = `${result.change > 0 ? "+" : ""}${result.change.toFixed(1)}%`;
+        item.title = `${result.area}: median ${currency.format(result.median2024)} in 2024 (${result.count2024.toLocaleString("en-US")} sales); ${currency.format(result.median2025)} in 2025 (${result.count2025.toLocaleString("en-US")} sales)`;
+        item.append(area, track, value);
+        chart.appendChild(item);
+      });
+
+      document.querySelector("#q4-status").textContent =
+        `Showing ${results.length} campus areas, based on ${results.reduce((sum, result) => sum + result.count2024 + result.count2025, 0).toLocaleString("en-US")} sales in 2024 and 2025 within the stated price range.`;
+    }
+
+    function buildQ5(rows) {
+      const byArea = new Map();
+      rows.forEach((row) => {
+        if (!row.list_date || !row.contract_date) return;
+        if (!row.university) throw new Error("A listed sale is missing its campus area.");
+        const listTime = Date.parse(`${row.list_date}T00:00:00Z`);
+        const contractTime = Date.parse(`${row.contract_date}T00:00:00Z`);
+        if (!Number.isFinite(listTime) || !Number.isFinite(contractTime)) {
+          throw new Error(`${row.university} has a listing or contract date that cannot be parsed.`);
+        }
+        const days = (contractTime - listTime) / 86400000;
+        if (days < 0) throw new Error(`${row.university} has a contract date before its listing date.`);
+        if (!byArea.has(row.university)) byArea.set(row.university, []);
+        byArea.get(row.university).push(days);
+      });
+
+      const results = [...byArea.entries()].map(([area, values]) => {
+        values.sort((a, b) => a - b);
+        const middle = Math.floor(values.length / 2);
+        const lowerHalf = values.slice(0, middle);
+        const upperHalf = values.slice(Math.ceil(values.length / 2));
+        const firstQuartile = median(lowerHalf);
+        const medianDays = median(values);
+        const thirdQuartile = median(upperHalf);
+        const interquartileRange = thirdQuartile - firstQuartile;
+        const lowerFence = firstQuartile - 1.5 * interquartileRange;
+        const upperFence = thirdQuartile + 1.5 * interquartileRange;
+        const lowerWhisker = values.find((value) => value >= lowerFence);
+        const upperWhisker = [...values].reverse().find((value) => value <= upperFence);
+        const outlierCount = values.filter(
+          (value) => value < lowerWhisker || value > upperWhisker
+        ).length;
+        return {
+          area,
+          count: values.length,
+          firstQuartile,
+          median: medianDays,
+          thirdQuartile,
+          lowerWhisker,
+          upperWhisker,
+          outlierCount
+        };
+      }).sort((a, b) => a.median - b.median || a.area.localeCompare(b.area));
+
+      if (results.length === 0) throw new Error("No sales have both a listing date and a contract date.");
+
+      const fastest = results[0].median;
+      const slowest = results[results.length - 1].median;
+      const fastestAreas = results.filter((result) => result.median === fastest);
+      const slowestAreas = results.filter((result) => result.median === slowest);
+      document.querySelector("#q5-answer").textContent =
+        `Slowest: ${slowestAreas.map((result) => result.area).join(", ")} (${dayNumber.format(slowest)} days median). Fastest: ${fastestAreas.map((result) => result.area).join(", ")} (${dayNumber.format(fastest)} days median).`;
+
+      const maxDays = Math.max(...results.map((result) => result.upperWhisker));
+      const axis = document.querySelector("#q5-axis");
+      const axisTrack = document.createElement("div");
+      axisTrack.className = "q5-axis-track";
+      [0, 0.25, 0.5, 0.75, 1].forEach((fraction, index) => {
+        const tick = document.createElement("span");
+        tick.className = "q5-axis-tick";
+        tick.style.left = `${fraction * 100}%`;
+        const label = document.createElement("span");
+        label.className = "q5-axis-value";
+        label.textContent = `${Math.round(maxDays * fraction)} days`;
+        label.style.left = "0";
+        label.style.transform = index === 0 ? "none" : index === 4 ? "translateX(-100%)" : "translateX(-50%)";
+        tick.appendChild(label);
+        axisTrack.appendChild(tick);
+      });
+      const axisTitle = document.createElement("span");
+      axisTitle.className = "q5-axis-title";
+      axisTitle.textContent = "Days on market";
+      axis.append(document.createElement("span"), axisTrack, axisTitle);
+
+      const chart = document.querySelector("#q5-chart");
+      results.forEach((result) => {
+        const item = document.createElement("li");
+        item.className = "q5-chart-row";
+        const area = document.createElement("span");
+        area.className = "city";
+        area.textContent = result.area;
+
+        const track = document.createElement("span");
+        track.className = "q5-track";
+        track.setAttribute("aria-hidden", "true");
+        const lowerPosition = result.lowerWhisker / maxDays * 100;
+        const upperPosition = result.upperWhisker / maxDays * 100;
+        const whisker = document.createElement("span");
+        whisker.className = "q5-whisker";
+        whisker.style.left = `${lowerPosition}%`;
+        whisker.style.width = `${upperPosition - lowerPosition}%`;
+        track.appendChild(whisker);
+        [
+          { value: result.lowerWhisker, className: "q5-cap" },
+          { value: result.upperWhisker, className: "q5-cap" },
+          {
+            value: result.firstQuartile,
+            className: `q5-box${result.median === fastest ? " q5-box--fastest" : ""}${result.median === slowest ? " q5-box--slowest" : ""}`,
+            end: result.thirdQuartile
+          },
+          { value: result.median, className: "q5-median" }
+        ].forEach((mark) => {
+          const element = document.createElement("span");
+          element.className = mark.className;
+          element.style.left = `${mark.value / maxDays * 100}%`;
+          if (mark.end !== undefined) {
+            element.style.width = `${(mark.end - mark.value) / maxDays * 100}%`;
+          }
+          track.appendChild(element);
+        });
+
+        const measures = document.createElement("span");
+        measures.className = "q5-measures";
+        measures.textContent =
+          `Median ${dayNumber.format(result.median)} days · Q1 ${dayNumber.format(result.firstQuartile)} · Q3 ${dayNumber.format(result.thirdQuartile)} · ${result.outlierCount.toLocaleString("en-US")} outliers`;
+        item.title = `${result.area}: ${result.count.toLocaleString("en-US")} sales; median ${dayNumber.format(result.median)} days; Q1 ${dayNumber.format(result.firstQuartile)}, Q3 ${dayNumber.format(result.thirdQuartile)}; whiskers ${dayNumber.format(result.lowerWhisker)}–${dayNumber.format(result.upperWhisker)} days; ${result.outlierCount.toLocaleString("en-US")} outliers`;
+        item.append(area, track, measures);
+        chart.appendChild(item);
+      });
+
+      document.querySelector("#q5-status").textContent =
+        `Showing ${results.length} campus areas, based on ${results.reduce((sum, result) => sum + result.count, 0).toLocaleString("en-US")} sales with both listing and contract dates.`;
+    }
+
     fetch(DATA_URL)
       .then((response) => {
         if (!response.ok) throw new Error(`Could not load sale data (${response.status}).`);
@@ -954,9 +1394,11 @@
         buildChart(rows);
         buildQ2(rows);
         buildQ3(rows);
+        buildQ4(rows);
+        buildQ5(rows);
       })
       .catch((error) => {
-        ["#status", "#q2-status", "#q3-status"].forEach((selector) => {
+        ["#status", "#q2-status", "#q3-status", "#q4-status", "#q5-status"].forEach((selector) => {
           const status = document.querySelector(selector);
           status.classList.add("error");
           status.textContent = `Unable to load the sale data: ${error.message}`;

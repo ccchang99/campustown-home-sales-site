@@ -127,10 +127,6 @@
       background: #c05621;
     }
 
-    .bar--lowest {
-      background: #2f855a;
-    }
-
     .chart-key {
       display: flex;
       align-items: center;
@@ -727,66 +723,85 @@
       background: #c05621;
     }
 
-    .q10-track {
-      position: relative;
-      height: 3rem;
-      margin: 1.5rem 0 0.5rem;
-      background: repeating-linear-gradient(to right, #d9e2ec 0 1px, transparent 1px 25%);
+    .q10-histogram {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr);
+      grid-template-rows: auto minmax(10rem, 1fr) auto auto;
+      align-items: end;
+      gap: 0.35rem 0.5rem;
+      margin: 1rem 0 0.5rem;
     }
 
-    .q10-axis {
-      position: relative;
-      height: 2rem;
-      margin-bottom: 1rem;
-      border-top: 1px solid #9fb3c8;
+    .q10-y-title,
+    .q10-x-title,
+    .q10-y-axis,
+    .q10-x-axis {
       color: #486581;
       font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
     }
 
-    .q10-tick {
-      position: absolute;
-      top: 0;
-      height: 0.5rem;
+    .q10-y-title {
+      grid-column: 1;
+      grid-row: 1;
+      text-align: center;
+    }
+
+    .q10-y-axis {
+      display: flex;
+      grid-column: 1;
+      grid-row: 2;
+      height: 12rem;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: right;
+    }
+
+    .q10-bars {
+      display: grid;
+      grid-column: 2;
+      grid-row: 2;
+      grid-template-columns: repeat(var(--bin-count), minmax(0, 1fr));
+      align-items: end;
+      gap: 0;
+      height: 12rem;
+      margin: 0;
+      padding: 0;
+      border-bottom: 1px solid #9fb3c8;
       border-left: 1px solid #9fb3c8;
+      list-style: none;
     }
 
-    .q10-tick-label {
-      position: absolute;
-      top: 0.6rem;
-      white-space: nowrap;
+    .q10-bin {
+      display: flex;
+      height: 100%;
+      min-width: 0;
+      align-items: end;
     }
 
-    .q10-whisker {
-      position: absolute;
-      top: 50%;
-      height: 2px;
-      background: #486581;
-      transform: translateY(-50%);
+    .q10-bin-bar {
+      display: block;
+      width: 100%;
+      background: #2878bd;
+      border-right: 1px solid #fff;
     }
 
-    .q10-cap {
-      position: absolute;
-      top: 30%;
-      height: 40%;
-      border-left: 2px solid #486581;
+    .q10-bin-bar--median {
+      background: #c05621;
     }
 
-    .q10-box {
-      position: absolute;
-      top: 20%;
-      height: 60%;
-      min-width: 2px;
-      border: 1px solid #1d5e91;
-      border-radius: 0.2rem;
-      background: #78b7df;
+    .q10-x-axis {
+      display: flex;
+      grid-column: 2;
+      grid-row: 3;
+      justify-content: space-between;
+      gap: 0.5rem;
     }
 
-    .q10-median {
-      position: absolute;
-      top: 12%;
-      height: 76%;
-      border-left: 3px solid #c05621;
+    .q10-x-title {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      text-align: center;
     }
 
     .q10-plot-legend {
@@ -1093,9 +1108,9 @@
       <h2 id="q8-title">Q8. Which city has the shortest median days on market in the selected price range?</h2>
       <div class="question-controls">
         <label for="q8-min-price">Minimum sale price (USD)</label>
-        <input id="q8-min-price" type="number" min="0" step="any" value="100000">
+        <input id="q8-min-price" type="text" inputmode="decimal" value="$100,000" autocomplete="off">
         <label for="q8-max-price">Maximum sale price (USD)</label>
-        <input id="q8-max-price" type="number" min="0" step="any" value="500000">
+        <input id="q8-max-price" type="text" inputmode="decimal" value="$500,000" autocomplete="off">
       </div>
       <p id="q8-answer" class="answer" aria-live="polite"></p>
       <p class="method">
@@ -1125,20 +1140,20 @@
         <label for="q10-campus">Campus area</label>
         <select id="q10-campus"></select>
         <label for="q10-budget">Maximum budget (USD)</label>
-        <input id="q10-budget" type="number" min="0" step="any" value="400000">
+        <input id="q10-budget" type="text" inputmode="decimal" value="$400,000" autocomplete="off">
         <label for="q10-bedrooms">Minimum bedrooms</label>
         <input id="q10-bedrooms" type="number" min="0" step="1" value="3">
       </div>
       <p id="q10-answer" class="answer" aria-live="polite"></p>
       <p class="method">
         Maximum budget and minimum bedrooms are inclusive. Sale prices below $10,000 or above
-        $5,000,000 are excluded even if the entered budget is higher. The plot shows the distance
-        distribution; whiskers extend to the furthest values within 1.5 × the interquartile range,
-        with outliers counted but not plotted.
+        $5,000,000 are excluded even if the entered budget is higher. Histogram bars show the
+        number of qualifying sales within each distance bin; bin widths use the Freedman–Diaconis
+        rule, with Sturges' rule used when the interquartile range is zero, capped at 30 bins.
       </p>
       <p id="q10-status" class="status" role="status" aria-live="polite"></p>
-      <div id="q10-chart" role="group" aria-label="Distance-to-campus box plot"></div>
-      <p class="q10-plot-legend">Distance to campus (miles) · Box: middle 50% of sales · line: median · whiskers: non-outlier range</p>
+      <div id="q10-chart" role="group" aria-label="Distance-to-campus histogram"></div>
+      <p class="q10-plot-legend">Distance to campus (miles) · Number of sales · Orange: bin containing the median distance</p>
     </section>
 
     <footer>
@@ -1845,6 +1860,19 @@
         : null;
     }
 
+    function parseCurrencyInput(input) {
+      const value = input.value.trim();
+      if (!/^\$?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)$/.test(value)) {
+        return NaN;
+      }
+      return Number(value.replace(/[$,]/g, ""));
+    }
+
+    function formatCurrencyInput(input) {
+      const value = parseCurrencyInput(input);
+      if (Number.isFinite(value) && value >= 0) input.value = currency.format(value);
+    }
+
     function setQuestionMessage(question, answer, message, isError = false) {
       document.querySelector(`#${question}-answer`).textContent = answer;
       const statusElement = document.querySelector(`#${question}-status`);
@@ -1869,7 +1897,7 @@
         track.className = "bar-track";
         track.setAttribute("aria-hidden", "true");
         const bar = document.createElement("span");
-        bar.className = result.value === results[0].value ? "bar bar--lowest" : "bar";
+        bar.className = result.value === results[0].value ? "bar bar--highest" : "bar";
         bar.style.display = "block";
         bar.style.width = `${maximum > 0 ? (result.value / maximum) * 100 : 0}%`;
         track.appendChild(bar);
@@ -1943,8 +1971,8 @@
       function update() {
         const minInput = document.querySelector("#q8-min-price");
         const maxInput = document.querySelector("#q8-max-price");
-        const requestedMin = minInput.valueAsNumber;
-        const requestedMax = maxInput.valueAsNumber;
+        const requestedMin = parseCurrencyInput(minInput);
+        const requestedMax = parseCurrencyInput(maxInput);
         if (!Number.isFinite(requestedMin) || !Number.isFinite(requestedMax) ||
             requestedMin < 0 || requestedMax < 0 || requestedMin > requestedMax) {
           document.querySelector("#q8-chart").replaceChildren();
@@ -2012,7 +2040,9 @@
       }
 
       ["#q8-min-price", "#q8-max-price"].forEach((selector) => {
-        document.querySelector(selector).addEventListener("input", update);
+        const input = document.querySelector(selector);
+        input.addEventListener("input", update);
+        input.addEventListener("blur", () => formatCurrencyInput(input));
       });
       update();
     }
@@ -2135,7 +2165,7 @@
         const campus = document.querySelector("#q10-campus").value;
         const budgetInput = document.querySelector("#q10-budget");
         const bedroomsInput = document.querySelector("#q10-bedrooms");
-        const budget = budgetInput.valueAsNumber;
+        const budget = parseCurrencyInput(budgetInput);
         const minBedrooms = bedroomsInput.valueAsNumber;
         if (!Number.isFinite(budget) || budget < 0 ||
             !Number.isInteger(minBedrooms) || minBedrooms < 0) {
@@ -2185,14 +2215,6 @@
           ? medianDistance
           : median(distances.slice(Math.ceil(distances.length / 2)));
         const interquartileRange = thirdQuartile - firstQuartile;
-        const lowerFence = firstQuartile - 1.5 * interquartileRange;
-        const upperFence = thirdQuartile + 1.5 * interquartileRange;
-        const lowerWhisker = distances.find((distance) => distance >= lowerFence);
-        const upperWhisker = [...distances].reverse().find((distance) => distance <= upperFence);
-        const outlierCount = distances.filter(
-          (distance) => distance < lowerWhisker || distance > upperWhisker
-        ).length;
-        const upperAxis = Math.max(1, Math.ceil(upperWhisker));
         const scopeMessage = budget > 5000000
           ? ` The fixed price scope excludes sales above $5,000,000, even though the entered budget is higher.`
           : "";
@@ -2202,61 +2224,97 @@
           `Showing homes in ${campus} with at least ${minBedrooms} bedrooms and a sale price from $10,000 through ${currency.format(effectiveBudget)}.${scopeMessage}`
         );
 
-        const track = document.createElement("div");
-        track.className = "q10-track";
-        track.setAttribute("aria-hidden", "true");
-        const lowerPosition = (lowerWhisker / upperAxis) * 100;
-        const upperPosition = (upperWhisker / upperAxis) * 100;
-        const whisker = document.createElement("span");
-        whisker.className = "q10-whisker";
-        whisker.style.left = `${lowerPosition}%`;
-        whisker.style.width = `${upperPosition - lowerPosition}%`;
-        track.appendChild(whisker);
-        [
-          { value: lowerWhisker, className: "q10-cap" },
-          { value: upperWhisker, className: "q10-cap" },
-          { value: firstQuartile, className: "q10-box", end: thirdQuartile },
-          { value: medianDistance, className: "q10-median" }
-        ].forEach((mark) => {
-          const element = document.createElement("span");
-          element.className = mark.className;
-          element.style.left = `${(mark.value / upperAxis) * 100}%`;
-          if (mark.end !== undefined) {
-            element.style.width = `${((mark.end - mark.value) / upperAxis) * 100}%`;
-          }
-          element.title = `${mark.className.replace("q10-", "")}: ${mark.value.toFixed(2)} miles`;
-          track.appendChild(element);
+        const binRange = distances[distances.length - 1] - distances[0];
+        const binWidth = 2 * interquartileRange / Math.cbrt(distances.length);
+        const sturgesBins = Math.ceil(Math.log2(distances.length) + 1);
+        const binCount = binRange === 0
+          ? 1
+          : Math.min(30, Math.max(1, binWidth > 0
+            ? Math.ceil(binRange / binWidth)
+            : sturgesBins));
+        const binSize = binRange === 0 ? 0 : binRange / binCount;
+        const bins = Array.from({ length: binCount }, () => 0);
+        distances.forEach((distance) => {
+          const index = binSize === 0
+            ? 0
+            : Math.min(binCount - 1, Math.floor((distance - distances[0]) / binSize));
+          bins[index] += 1;
         });
+        const maxBinCount = Math.max(...bins);
+        const medianBin = binSize === 0
+          ? 0
+          : Math.min(binCount - 1, Math.floor((medianDistance - distances[0]) / binSize));
+        const formatMiles = (value) => `${value.toFixed(2)} mi`;
 
-        const axis = document.createElement("div");
-        axis.className = "q10-axis";
-        axis.setAttribute("role", "group");
-        axis.setAttribute("aria-label", "Distance to campus in miles");
-        for (let index = 0; index <= 4; index += 1) {
-          const tick = document.createElement("span");
-          tick.className = "q10-tick";
-          const position = index * 25;
-          tick.style.left = `${position}%`;
+        const histogram = document.createElement("div");
+        histogram.className = "q10-histogram";
+        histogram.setAttribute("role", "group");
+        histogram.setAttribute("aria-label", "Histogram of qualifying sale distances to campus");
+        const yTitle = document.createElement("span");
+        yTitle.className = "q10-y-title";
+        yTitle.textContent = "Sales";
+        const yAxis = document.createElement("div");
+        yAxis.className = "q10-y-axis";
+        [...new Set([maxBinCount, Math.ceil(maxBinCount / 2), 0])].forEach((count) => {
           const label = document.createElement("span");
-          label.className = "q10-tick-label";
-          label.textContent = `${(upperAxis * index / 4).toFixed(1)} mi`;
-          label.style.left = "0";
-          label.style.transform = index === 0 ? "none" : index === 4 ? "translateX(-100%)" : "translateX(-50%)";
-          tick.appendChild(label);
-          axis.appendChild(tick);
-        }
+          label.textContent = count.toLocaleString("en-US");
+          yAxis.appendChild(label);
+        });
+        const bars = document.createElement("ol");
+        bars.className = "q10-bars";
+        bars.style.setProperty("--bin-count", binCount);
+        bars.setAttribute("aria-label", `${binCount} distance bins`);
+        bins.forEach((count, index) => {
+          const start = distances[0] + index * binSize;
+          const end = index === binCount - 1
+            ? distances[distances.length - 1]
+            : distances[0] + (index + 1) * binSize;
+          const item = document.createElement("li");
+          item.className = "q10-bin";
+          item.setAttribute(
+            "aria-label",
+            `${formatMiles(start)} to ${formatMiles(end)}: ${count.toLocaleString("en-US")} sales`
+          );
+          item.title = `${formatMiles(start)}–${formatMiles(end)}: ${count.toLocaleString("en-US")} sales`;
+          const bar = document.createElement("span");
+          bar.className = `q10-bin-bar${index === medianBin ? " q10-bin-bar--median" : ""}`;
+          bar.style.height = `${(count / maxBinCount) * 100}%`;
+          bar.setAttribute("aria-hidden", "true");
+          item.appendChild(bar);
+          bars.appendChild(item);
+        });
+        const xAxis = document.createElement("div");
+        xAxis.className = "q10-x-axis";
+        const xAxisValues = binRange === 0
+          ? [distances[0]]
+          : [distances[0], (distances[0] + distances[distances.length - 1]) / 2, distances[distances.length - 1]];
+        if (binRange === 0) xAxis.style.justifyContent = "center";
+        xAxisValues.forEach((value) => {
+            const label = document.createElement("span");
+            label.textContent = formatMiles(value);
+            xAxis.appendChild(label);
+          });
+        const xTitle = document.createElement("span");
+        xTitle.className = "q10-x-title";
+        xTitle.textContent = "Distance to campus (miles)";
+        histogram.append(yTitle, yAxis, bars, xAxis, xTitle);
+
         const summary = document.createElement("p");
         summary.className = "q5-measures";
         summary.textContent =
-          `Median ${medianDistance.toFixed(2)} mi · Q1 ${firstQuartile.toFixed(2)} mi · Q3 ${thirdQuartile.toFixed(2)} mi · ${outlierCount.toLocaleString("en-US")} outliers`;
-        chart.append(track, axis, summary);
+          `Median ${medianDistance.toFixed(2)} mi · ${distances.length.toLocaleString("en-US")} sales · ${binCount} histogram bins`;
+        chart.append(histogram, summary);
       }
 
       ["#q10-campus", "#q10-budget", "#q10-bedrooms"].forEach((selector) => {
-        document.querySelector(selector).addEventListener(
+        const input = document.querySelector(selector);
+        input.addEventListener(
           selector === "#q10-campus" ? "change" : "input",
           update
         );
+        if (selector === "#q10-budget") {
+          input.addEventListener("blur", () => formatCurrencyInput(input));
+        }
       });
       update();
     }

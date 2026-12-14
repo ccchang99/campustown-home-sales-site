@@ -1906,6 +1906,71 @@
       <p class="q10-plot-legend">Distance to campus (miles) · Number of sales · Orange: bin containing the median distance</p>
     </section>
 
+    <section class="data-methods" aria-labelledby="insights-title">
+      <h2 id="insights-title">Insights</h2>
+      <h3>P1. Data quality: days on market needs two dates</h3>
+      <p>
+        I treated days on market as the time from listing to contract, not from listing to closing.
+        The data description warns that the closing date adds the time needed to complete the sale;
+        using it would make homes appear to stay on the market longer. To measure the effect fairly,
+        I compared both calculations on the same 28,042 sales with all three dates present and in
+        sequence.
+      </p>
+      <div class="results-table-wrap">
+        <table class="results-table" aria-label="Median days from listing under two date rules">
+          <thead>
+            <tr>
+              <th scope="col">Date rule</th>
+              <th scope="col">Median days</th>
+              <th scope="col">Sales</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Listing to contract (days on market)</td>
+              <td>11</td>
+              <td>28,042</td>
+            </tr>
+            <tr>
+              <td>Listing to closing (incorrect for days on market)</td>
+              <td>50</td>
+              <td>28,042</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The incorrect rule raises the median by 39 days, so it would substantially distort any
+        comparison of how quickly listed homes find buyers. The correct calculation includes
+        same-day listing and contract dates as zero days. Blank dates are unknown, not zero, and
+        excluding them matters: the data sheet notes that off-market and new-construction sales
+        are overrepresented among homes without a list date. Therefore this result describes listed
+        homes, not every sale. The existing price dashboard does not use days on market, so this
+        date correction does not change its price summaries; it changes the answer for market-time
+        analysis.
+      </p>
+
+      <h3>P2. Working with a coding agent</h3>
+      <p>
+        Using a coding agent felt different from working entirely in a SQL or pandas notebook. For
+        the data questions, writing SQL makes it easier for me to control exactly what the charts
+        show, inspect the calculations, and understand the data I am analyzing instead of just
+        prompting AI to produce an answer. For example, specifying the date columns and comparing
+        medians makes the days-on-market rule visible and checkable.
+      </p>
+      <p>
+        The agent was especially useful for turning those results into interactive parts of this
+        site. Building the dashboard controls, map, comparisons, and charts that respond to varying
+        location, price, bedroom, and home-feature filters would have been much harder in a notebook;
+        the agent helped connect those changing filters to updated analysis and displays. That speed
+        does not remove the need to check the work. I had to make sure the agent knew the dataset's
+        rules, including that days on market ends at the contract date, blank dates are not zero, and
+        implausible prices need a consistent rule. I prefer a combination: use SQL to reason about
+        and verify the measures, then use the coding agent to build the interactive experience
+        around them.
+      </p>
+    </section>
+
     <footer>
       Data: College-town home sales dataset, version 1.0 (2026). Values are calculated from
       <code>data/college_town_home_sales.csv</code>.

@@ -842,7 +842,7 @@
       transform: translateY(-50%);
     }
 
-    .q3-connector--rank-one {
+    .q3-connector--largest-change {
       height: 3px;
       background: #c05621;
     }
@@ -869,7 +869,7 @@
       color: #2f855a;
     }
 
-    .q3-marker--rank-one {
+    .q3-marker--largest-change {
       background: #c05621;
       color: #c05621;
     }
@@ -997,7 +997,7 @@
     }
 
     .q4-bar--increase {
-      background: #2f855a;
+      background: #c05621;
     }
 
     .q4-bar--decrease {
@@ -1044,13 +1044,13 @@
     }
 
     .q5-box--fastest {
-      border-color: #276749;
-      background: #68b58b;
+      border-color: #9c4221;
+      background: #c05621;
     }
 
     .q5-box--slowest {
       border-color: #9c4221;
-      background: #edaa78;
+      background: #c05621;
     }
 
     .q5-median {
@@ -1319,6 +1319,29 @@
 
     footer {
       margin-top: 2rem;
+    }
+
+    @media (min-width: 36.01rem) and (max-width: 42rem) {
+      .q2-chart-row,
+      .q2-axis {
+        grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr);
+        gap: 0.4rem 0.5rem;
+      }
+
+      .q2-axis-track,
+      .q2-track {
+        grid-column: 2;
+      }
+
+      .q2-axis-title {
+        grid-column: 1 / -1;
+        text-align: center;
+      }
+
+      .q2-measures {
+        grid-column: 1 / -1;
+        font-size: 0.75rem;
+      }
     }
 
     @media (max-width: 36rem) {
@@ -1797,7 +1820,7 @@
       <div class="q3-legend" aria-label="Chart legend">
         <span class="q3-legend-item"><span class="q3-legend-marker q3-legend-marker--all" aria-hidden="true"></span>All prices</span>
         <span class="q3-legend-item"><span class="q3-legend-marker q3-legend-marker--range" aria-hidden="true"></span>$10,000–$5,000,000</span>
-        <span class="q3-legend-item"><span class="q3-legend-line" aria-hidden="true"></span><span id="q3-highlight-label">Rank 1 using all prices</span></span>
+        <span class="q3-legend-item"><span class="q3-legend-line" aria-hidden="true"></span><span id="q3-highlight-label">Largest rank change</span></span>
       </div>
       <div id="q3-axis" class="q3-axis" role="group" aria-label="Mean sale price rank scale"></div>
       <ol id="q3-chart" class="q3-chart" aria-label="City rank movement by mean sale price"></ol>
@@ -2137,11 +2160,10 @@
       const axis = document.querySelector("#q2-axis");
       const axisTrack = document.createElement("div");
       axisTrack.className = "q2-axis-track";
-      for (let index = 0; index <= 4; index += 1) {
+      [0, 0.5, 1].forEach((fraction, index, ticks) => {
         const tick = document.createElement("span");
         tick.className = "q2-axis-tick";
-        const position = index * 25;
-        tick.style.left = `${position}%`;
+        tick.style.left = `${fraction * 100}%`;
         const value = document.createElement("span");
         value.className = "q2-axis-value";
         value.textContent = new Intl.NumberFormat("en-US", {
@@ -2149,12 +2171,16 @@
           currency: "USD",
           notation: "compact",
           maximumFractionDigits: 1
-        }).format(maxPrice * index / 4);
+        }).format(maxPrice * fraction);
         value.style.left = "0";
-        value.style.transform = index === 0 ? "none" : index === 4 ? "translateX(-100%)" : "translateX(-50%)";
+        value.style.transform = index === 0
+          ? "none"
+          : index === ticks.length - 1
+            ? "translateX(-100%)"
+            : "translateX(-50%)";
         tick.appendChild(value);
         axisTrack.appendChild(tick);
-      }
+      });
       const axisTitle = document.createElement("span");
       axisTitle.className = "q2-axis-title";
       axisTitle.textContent = "Sale price (USD)";
@@ -2254,7 +2280,12 @@
       const changed = allRanked.filter(
         (result) => allRanks.get(result.city) !== rangeRanks.get(result.city)
       );
-      const topCity = allRanked[0].city;
+      const largestRankChange = Math.max(...results.map(
+        (result) => Math.abs(allRanks.get(result.city) - rangeRanks.get(result.city))
+      ));
+      const largestChangeCities = allRanked.filter(
+        (result) => Math.abs(allRanks.get(result.city) - rangeRanks.get(result.city)) === largestRankChange
+      );
 
       document.querySelector("#q3-answer").textContent = changed.length
         ? `${changed.length} of ${results.length} cities change rank: ${changed.map((result) => {
@@ -2290,14 +2321,16 @@
       axisTitle.className = "q3-axis-title";
       axisTitle.textContent = "Rank (1 = highest mean)";
       axis.append(document.createElement("span"), axisTrack, axisTitle);
-      document.querySelector("#q3-highlight-label").textContent =
-        `Rank 1 using all prices: ${topCity}`;
+      document.querySelector("#q3-highlight-label").textContent = largestRankChange
+        ? `Largest rank change (${largestRankChange} ${largestRankChange === 1 ? "position" : "positions"}): ${largestChangeCities.map((result) => result.city).join(", ")}`
+        : "No rank changes to highlight";
 
       const chart = document.querySelector("#q3-chart");
       allRanked.forEach((result, index) => {
         const allRank = index + 1;
         const rangeRank = rangeRanks.get(result.city);
-        const isRankOne = allRank === 1;
+        const isLargestChange = largestRankChange > 0 &&
+          Math.abs(rangeRank - allRank) === largestRankChange;
         const item = document.createElement("li");
         item.className = "q3-chart-row";
 
@@ -2313,7 +2346,9 @@
         const allPosition = ((allRank - 1) / (results.length - 1)) * 100;
         const rangePosition = ((rangeRank - 1) / (results.length - 1)) * 100;
         const connector = document.createElement("span");
-        connector.className = isRankOne ? "q3-connector q3-connector--rank-one" : "q3-connector";
+        connector.className = isLargestChange
+          ? "q3-connector q3-connector--largest-change"
+          : "q3-connector";
         connector.style.left = `${Math.min(allPosition, rangePosition)}%`;
         connector.style.width = `${Math.abs(rangePosition - allPosition)}%`;
         track.appendChild(connector);
@@ -2322,7 +2357,8 @@
           { type: "range", rank: rangeRank, position: rangePosition }
         ].forEach((measure) => {
           const marker = document.createElement("span");
-          marker.className = `q3-marker q3-marker--${measure.type}${isRankOne ? " q3-marker--rank-one" : ""}`;
+          marker.className =
+            `q3-marker q3-marker--${measure.type}${isLargestChange ? " q3-marker--largest-change" : ""}`;
           marker.style.left = `${measure.position}%`;
           marker.title = `${measure.type === "all" ? "All prices" : "$10,000–$5,000,000"}: rank #${measure.rank}`;
           track.appendChild(marker);
@@ -2498,15 +2534,19 @@
       const axis = document.querySelector("#q5-axis");
       const axisTrack = document.createElement("div");
       axisTrack.className = "q5-axis-track";
-      [0, 0.25, 0.5, 0.75, 1].forEach((fraction, index) => {
+      [0, 0.5, 1].forEach((fraction, index, ticks) => {
         const tick = document.createElement("span");
         tick.className = "q5-axis-tick";
         tick.style.left = `${fraction * 100}%`;
         const label = document.createElement("span");
         label.className = "q5-axis-value";
-        label.textContent = `${Math.round(maxDays * fraction)} days`;
+        label.textContent = Math.round(maxDays * fraction).toLocaleString("en-US");
         label.style.left = "0";
-        label.style.transform = index === 0 ? "none" : index === 4 ? "translateX(-100%)" : "translateX(-50%)";
+        label.style.transform = index === 0
+          ? "none"
+          : index === ticks.length - 1
+            ? "translateX(-100%)"
+            : "translateX(-50%)";
         tick.appendChild(label);
         axisTrack.appendChild(tick);
       });

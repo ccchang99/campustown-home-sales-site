@@ -1558,10 +1558,10 @@
           <label>Sale price range (USD)</label>
           <div class="range-numbers">
             <label for="dash-price-min">Minimum
-              <input id="dash-price-min" type="number" min="10000" max="5000000" step="1000" value="10000">
+              <input id="dash-price-min" type="text" inputmode="decimal" value="$10,000" autocomplete="off">
             </label>
             <label for="dash-price-max">Maximum
-              <input id="dash-price-max" type="number" min="10000" max="5000000" step="1000" value="5000000">
+              <input id="dash-price-max" type="text" inputmode="decimal" value="$5,000,000" autocomplete="off">
             </label>
           </div>
         </div>
@@ -3246,8 +3246,15 @@
           byId(id).value = String(fallback);
         }
       };
-      restoreNumber("dash-price-min", "priceMin", 10000, 10000, DASHBOARD_MAXIMUM_PRICE);
-      restoreNumber("dash-price-max", "priceMax", DASHBOARD_MAXIMUM_PRICE, 10000, DASHBOARD_MAXIMUM_PRICE);
+      const restoreCurrencyNumber = (id, key, fallback, min, max) => {
+        const value = Number(params.get(key));
+        const restored = params.has(key) && Number.isFinite(value)
+          ? Math.min(max, Math.max(min, value))
+          : fallback;
+        byId(id).value = currency.format(restored);
+      };
+      restoreCurrencyNumber("dash-price-min", "priceMin", 10000, 10000, DASHBOARD_MAXIMUM_PRICE);
+      restoreCurrencyNumber("dash-price-max", "priceMax", DASHBOARD_MAXIMUM_PRICE, 10000, DASHBOARD_MAXIMUM_PRICE);
       restoreNumber("dash-area-min", "areaMin", minimumArea, minimumArea, maximumArea);
       restoreNumber("dash-area-max", "areaMax", maximumArea, minimumArea, maximumArea);
 
@@ -3282,8 +3289,8 @@
       const matchesRow = (row, includeLocation = true) => {
         const price = Number(row.sale_price);
         if (!Number.isFinite(price) || price < 10000 || price > DASHBOARD_MAXIMUM_PRICE) return false;
-        const priceMin = byId("dash-price-min").valueAsNumber;
-        const priceMax = byId("dash-price-max").valueAsNumber;
+        const priceMin = parseCurrencyInput(byId("dash-price-min"));
+        const priceMax = parseCurrencyInput(byId("dash-price-max"));
         if (!Number.isFinite(priceMin) || !Number.isFinite(priceMax) ||
             priceMin < 10000 || priceMax > DASHBOARD_MAXIMUM_PRICE ||
             priceMin > priceMax || price < priceMin || price > priceMax) return false;
@@ -3452,8 +3459,8 @@
           location: byId("dash-location").value,
           year: byId("dash-year").value,
           beds: byId("dash-beds").value,
-          priceMin: byId("dash-price-min").value,
-          priceMax: byId("dash-price-max").value,
+          priceMin: parseCurrencyInput(byId("dash-price-min")),
+          priceMax: parseCurrencyInput(byId("dash-price-max")),
           areaMin: byId("dash-area-min").value,
           areaMax: byId("dash-area-max").value,
           garage: byId("dash-garage").value,
@@ -3467,8 +3474,8 @@
       };
 
       function update() {
-        const priceMin = byId("dash-price-min").valueAsNumber;
-        const priceMax = byId("dash-price-max").valueAsNumber;
+        const priceMin = parseCurrencyInput(byId("dash-price-min"));
+        const priceMax = parseCurrencyInput(byId("dash-price-max"));
         const areaMin = byId("dash-area-min").valueAsNumber;
         const areaMax = byId("dash-area-max").valueAsNumber;
         if (!Number.isFinite(priceMin) || !Number.isFinite(priceMax) ||
@@ -3528,6 +3535,9 @@
       ].forEach((id) => {
         byId(id).addEventListener("input", update);
         byId(id).addEventListener("change", update);
+      });
+      ["dash-price-min", "dash-price-max"].forEach((id) => {
+        byId(id).addEventListener("blur", () => formatCurrencyInput(byId(id)));
       });
       ["dash-area-min", "dash-area-max"].forEach((id, index) => {
         byId(id).addEventListener("input", () => {

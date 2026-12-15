@@ -865,8 +865,8 @@
 
     .q3-marker--range {
       border-radius: 0.1rem;
-      background: #2f855a;
-      color: #2f855a;
+      background: #2878bd;
+      color: #2878bd;
     }
 
     .q3-marker--largest-change {
@@ -910,8 +910,8 @@
 
     .q3-legend-marker--range {
       border-radius: 0.1rem;
-      background: #2f855a;
-      color: #2f855a;
+      background: #2878bd;
+      color: #2878bd;
     }
 
     .q3-legend-line {
@@ -996,11 +996,11 @@
       border-radius: 0.2rem;
     }
 
-    .q4-bar--increase {
-      background: #c05621;
+    .q4-bar--regular {
+      background: #2878bd;
     }
 
-    .q4-bar--decrease {
+    .q4-bar--extreme {
       background: #c05621;
     }
 
@@ -1038,19 +1038,19 @@
       top: 20%;
       height: 60%;
       min-width: 2px;
-      border: 1px solid #1d5e91;
+      border: 1px solid #2878bd;
       border-radius: 0.2rem;
-      background: #78b7df;
+      background: #2878bd;
     }
 
     .q5-box--fastest {
-      border-color: #9c4221;
-      background: #c05621;
+      border-color: #2878bd;
+      background: #2878bd;
     }
 
     .q5-box--slowest {
-      border-color: #9c4221;
-      background: #c05621;
+      border-color: #2878bd;
+      background: #2878bd;
     }
 
     .q5-median {
@@ -1760,6 +1760,10 @@
         Each sale counts once; rows are not deduplicated by street address.
       </p>
       <p>
+        Median sale prices displayed in answers, charts, and dashboard summaries are rounded to
+        the nearest whole dollar; calculations use the unrounded medians.
+      </p>
+      <p>
         Days on market is the calendar-day difference between <code>list_date</code> and
         <code>contract_date</code>, not the closing date. Same-day contracts count as zero.
         Rows missing either date are omitted from days-on-market calculations.
@@ -1783,8 +1787,8 @@
       <p id="q1-answer" class="answer"></p>
       <p class="method">
         Median sale prices exclude sales below $10,000 because the data description identifies
-        some sale prices below this amount as implausible.
-        Cities are ordered from highest to lowest median.
+        some sale prices below this amount as implausible. Cities are ordered from highest to
+        lowest median.
       </p>
       <p id="status" class="status" role="status">Loading sale data...</p>
       <p class="chart-key"><span class="chart-key-swatch" aria-hidden="true"></span>Highest median</p>
@@ -1832,6 +1836,7 @@
         Each campus area's median is calculated separately for 2024 and 2025 sales, then compared
         as (2025 median − 2024 median) ÷ 2024 median. Prices below $10,000 or above $5,000,000
         are excluded as implausible; years come from the sale date.
+        Only the campus areas with the largest and smallest percent changes are highlighted.
       </p>
       <p id="q4-status" class="status" role="status">Loading sale data...</p>
       <div id="q4-axis" class="q4-axis" role="group" aria-label="Percent change scale, with zero at the center"></div>
@@ -2010,6 +2015,7 @@
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
     });
+    const formatMedianCurrency = (value) => currency.format(Math.round(value));
     const dayNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
     function parseCsv(text) {
@@ -2083,7 +2089,7 @@
 
       const highest = results[0];
       document.querySelector("#q1-answer").textContent =
-        `${highest.city} has the highest median sale price at ${currency.format(highest.median)}, out of ${results.length} cities.`;
+        `${highest.city} has the highest median sale price at ${formatMedianCurrency(highest.median)}, out of ${results.length} cities.`;
 
       const chart = document.querySelector("#chart");
       results.forEach((result) => {
@@ -2106,9 +2112,9 @@
 
         const value = document.createElement("span");
         value.className = "value";
-        value.textContent = currency.format(result.median);
+        value.textContent = formatMedianCurrency(result.median);
 
-        item.title = `${result.city}: ${currency.format(result.median)} median from ${result.count.toLocaleString("en-US")} sales`;
+        item.title = `${result.city}: ${formatMedianCurrency(result.median)} median from ${result.count.toLocaleString("en-US")} sales`;
         item.append(city, track, value);
         chart.appendChild(item);
       });
@@ -2153,7 +2159,7 @@
       const highest = results[0];
       const maxPrice = Math.max(...results.flatMap((result) => [result.mean, result.median]));
       document.querySelector("#q2-answer").textContent =
-        `${highest.city} has the largest positive gap: mean ${currency.format(highest.mean)} versus median ${currency.format(highest.median)}, or ${highest.gap.toFixed(1)}% above the median.`;
+        `${highest.city} has the largest positive gap: mean ${currency.format(highest.mean)} versus median ${formatMedianCurrency(highest.median)}, or ${highest.gap.toFixed(1)}% above the median.`;
       document.querySelector("#q2-explanation").textContent =
         `In ${highest.city}, ${highest.highTailCount.toLocaleString("en-US")} of ${highest.count.toLocaleString("en-US")} sales were at least twice the median, and the highest sale was ${currency.format(highest.maximum)} (${(highest.maximum / highest.median).toFixed(1)} times the median). These high-end prices pull the mean upward more than they affect the median.`;
 
@@ -2213,16 +2219,18 @@
           const marker = document.createElement("span");
           marker.className = `q2-marker q2-marker--${measure.type}`;
           marker.style.left = `${measure.position}%`;
-          marker.title = `${measure.type === "mean" ? "Mean" : "Median"}: ${currency.format(measure.value)}`;
+          marker.title = `${measure.type === "mean" ? "Mean" : "Median"}: ${
+            measure.type === "median" ? formatMedianCurrency(measure.value) : currency.format(measure.value)
+          }`;
           track.appendChild(marker);
         });
 
         const measures = document.createElement("span");
         measures.className = "q2-measures";
         measures.textContent =
-          `Mean ${currency.format(result.mean)} · Median ${currency.format(result.median)} · ${result.gap >= 0 ? "+" : ""}${result.gap.toFixed(1)}%`;
+          `Mean ${currency.format(result.mean)} · Median ${formatMedianCurrency(result.median)} · ${result.gap >= 0 ? "+" : ""}${result.gap.toFixed(1)}%`;
 
-        item.title = `${result.city}: mean ${currency.format(result.mean)}, median ${currency.format(result.median)}, gap ${result.gap.toFixed(1)}% from ${result.count.toLocaleString("en-US")} sales`;
+        item.title = `${result.city}: mean ${currency.format(result.mean)}, median ${formatMedianCurrency(result.median)}, gap ${result.gap.toFixed(1)}% from ${result.count.toLocaleString("en-US")} sales`;
         item.append(city, track, measures);
         chart.appendChild(item);
       });
@@ -2418,6 +2426,7 @@
       if (results.length === 0) throw new Error("No eligible 2024 or 2025 sale prices were found.");
 
       const largestIncrease = results[0];
+      const smallestChange = results[results.length - 1];
       const decreases = results.filter((result) => result.change < 0);
       const decreasesText = decreases.length
         ? `Decreases: ${decreases.map((result) => `${result.area} (${result.change.toFixed(1)}%)`).join("; ")}.`
@@ -2460,7 +2469,9 @@
         track.setAttribute("aria-hidden", "true");
         const bar = document.createElement("span");
         const width = Math.abs(result.change) / scale * 50;
-        bar.className = `q4-bar q4-bar--${result.change < 0 ? "decrease" : "increase"}`;
+        const isExtreme =
+          result.change === largestIncrease.change || result.change === smallestChange.change;
+        bar.className = `q4-bar q4-bar--${isExtreme ? "extreme" : "regular"}`;
         bar.style.left = `${result.change < 0 ? 50 - width : 50}%`;
         bar.style.width = `${width}%`;
         track.appendChild(bar);
@@ -2468,7 +2479,7 @@
         const value = document.createElement("span");
         value.className = "value";
         value.textContent = `${result.change > 0 ? "+" : ""}${result.change.toFixed(1)}%`;
-        item.title = `${result.area}: median ${currency.format(result.median2024)} in 2024 (${result.count2024.toLocaleString("en-US")} sales); ${currency.format(result.median2025)} in 2025 (${result.count2025.toLocaleString("en-US")} sales)`;
+        item.title = `${result.area}: median ${formatMedianCurrency(result.median2024)} in 2024 (${result.count2024.toLocaleString("en-US")} sales); ${formatMedianCurrency(result.median2025)} in 2025 (${result.count2025.toLocaleString("en-US")} sales)`;
         item.append(area, track, value);
         chart.appendChild(item);
       });
@@ -2813,10 +2824,10 @@
         const lowestText = lowest.map((result) => result.city).join(", ");
         setQuestionMessage(
           "q7",
-          `${lowestText} ${lowest.length === 1 ? "has" : "have"} the lowest median at ${currency.format(results[0].value)} for exactly ${bedrooms} bedrooms.`,
+          `${lowestText} ${lowest.length === 1 ? "has" : "have"} the lowest median at ${formatMedianCurrency(results[0].value)} for exactly ${bedrooms} bedrooms.`,
           `Showing ${results.length} cities and ${results.reduce((sum, result) => sum + result.count, 0).toLocaleString("en-US")} eligible sales; prices range from $10,000 through $5,000,000.`,
         );
-        renderCityBars("q7", results, "median sale price", currency.format);
+        renderCityBars("q7", results, "median sale price", formatMedianCurrency);
       }
 
       document.querySelector("#q7-bedrooms").addEventListener("change", update);
@@ -3422,7 +3433,7 @@
           track.appendChild(bar);
           const value = document.createElement("span");
           value.className = "dashboard-chart-value";
-          value.textContent = `${currency.format(result.median)} · ${result.sales.toLocaleString("en-US")}`;
+          value.textContent = `${formatMedianCurrency(result.median)} · ${result.sales.toLocaleString("en-US")}`;
           item.append(label, track, value);
           chart.appendChild(item);
         });
@@ -3451,7 +3462,7 @@
           count.textContent = `${matching.length.toLocaleString("en-US")} sales`;
           medianPrice.textContent = resultMedian === null
             ? "No matching median"
-            : `Median ${currency.format(resultMedian)}`;
+            : `Median ${formatMedianCurrency(resultMedian)}`;
           card.append(name, count, medianPrice);
           container.appendChild(card);
         });
@@ -3473,7 +3484,7 @@
           [
             result.city,
             result.sales.toLocaleString("en-US"),
-            currency.format(result.median),
+            formatMedianCurrency(result.median),
             result.area === null ? "Unknown" : `${Math.round(result.area).toLocaleString("en-US")} sq ft`,
             result.distance === null ? "Unknown" : `${result.distance.toFixed(1)} mi`
           ].forEach((text) => {
@@ -3555,7 +3566,7 @@
           distance: setMedianOutput(aggregate.distances)
         }));
         const medianPrice = setMedianOutput(matching.map((row) => Number(row.sale_price)));
-        byId("dash-median").textContent = medianPrice === null ? "—" : currency.format(medianPrice);
+        byId("dash-median").textContent = medianPrice === null ? "—" : formatMedianCurrency(medianPrice);
         byId("dash-sales").textContent = matching.length.toLocaleString("en-US");
         byId("dashboard-status").textContent = matching.length
           ? `Showing ${matching.length.toLocaleString("en-US")} sales across ${cityResults.length} cities.`

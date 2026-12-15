@@ -769,7 +769,7 @@
       position: absolute;
       top: 50%;
       height: 2px;
-      background: #9fb3c8;
+      background: #2878bd;
       transform: translateY(-50%);
     }
 
@@ -791,7 +791,16 @@
 
     .q2-marker--mean {
       border-radius: 0.1rem;
+      background: #2878bd;
+      color: #2878bd;
+    }
+
+    .q2-chart-row--largest-gap .q2-connector,
+    .q2-chart-row--largest-gap .q2-marker {
       background: #c05621;
+    }
+
+    .q2-chart-row--largest-gap .q2-marker {
       color: #c05621;
     }
 
@@ -830,6 +839,12 @@
     }
 
     .q2-legend-marker--mean {
+      border-radius: 0.1rem;
+      background: #2878bd;
+      color: #2878bd;
+    }
+
+    .q2-legend-marker--largest-gap {
       border-radius: 0.1rem;
       background: #c05621;
       color: #c05621;
@@ -1836,6 +1851,14 @@
         range includes them. Feature filters offer Any, Yes, No, and Unknown.
       </p>
       <p>
+        Charts use forms suited to each comparison: the dashboard, Q1, Q6, Q7, and Q8 use
+        horizontal bars; Q2 uses paired mean-and-median points; Q3 connects rank positions to show
+        movement; Q4 uses bars extending from a zero baseline for positive or negative changes;
+        Q5 uses box-and-whisker plots; Q9 uses monthly columns; and Q10 uses a distance histogram.
+        The dashboard map places cities at median sale coordinates. Orange marks a highlighted
+        value or group, while blue is the standard chart color.
+      </p>
+      <p>
         Source: <cite>College-town home sales dataset, version 1.0 (2026), University of
         Illinois-Deloitte Foundation Center for Business Emerging Technologies; data collected
         March 2026.</cite> See <a href="docs/data_description_sheet.md">the data description sheet</a>
@@ -1863,13 +1886,15 @@
       <p class="method">
         Mean and median use every sale in the CSV, with no price rule. The gap is
         (mean minus median) divided by the median. Each city's mean and median are
-        plotted on the same sale-price axis.
+        plotted on the same sale-price axis. The city with the largest gap is highlighted in
+        orange; both points share that highlight, while all other points are blue.
       </p>
       <p id="q2-explanation" class="method"></p>
       <p id="q2-status" class="status" role="status">Loading sales data...</p>
       <div class="q2-legend" aria-label="Chart legend">
         <span class="q2-legend-item"><span class="q2-legend-marker q2-legend-marker--median" aria-hidden="true"></span>Median</span>
         <span class="q2-legend-item"><span class="q2-legend-marker q2-legend-marker--mean" aria-hidden="true"></span>Mean</span>
+        <span class="q2-legend-item"><span class="q2-legend-marker q2-legend-marker--largest-gap" aria-hidden="true"></span>Largest gap</span>
       </div>
       <div id="q2-axis" class="q2-axis" role="group" aria-label="Sale price axis in US dollars"></div>
       <ol id="q2-chart" class="q2-chart" aria-label="Mean and median sale price by city"></ol>
@@ -2259,7 +2284,7 @@
       const chart = document.querySelector("#q2-chart");
       results.forEach((result) => {
         const item = document.createElement("li");
-        item.className = "q2-chart-row";
+        item.className = `q2-chart-row${result === highest ? " q2-chart-row--largest-gap" : ""}`;
 
         const city = document.createElement("span");
         city.className = "city";

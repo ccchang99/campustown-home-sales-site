@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College-town home sales: 10 questions</title>
+  <title>College-town home sales | Prices, market time &amp; campus areas</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "DM Sans", "DejaVu Sans", sans-serif;
       color: #172033;
       background: #f5f7fb;
     }
@@ -26,6 +29,12 @@
     h1,
     h2 {
       color: #102a43;
+      font-family: "Lora", Georgia, "DejaVu Serif", serif;
+    }
+
+    h3 {
+      font-family: "DM Sans", "DejaVu Sans", sans-serif;
+      font-weight: 700;
     }
 
     h1 {
@@ -156,6 +165,18 @@
       margin: 0.15rem 0;
     }
 
+    .dual-range::before {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+      height: 0.35rem;
+      border-radius: 1rem;
+      background: #bcccdc;
+      content: "";
+      transform: translateY(-50%);
+    }
+
     .dual-range input[type="range"] {
       position: absolute;
       inset: 0;
@@ -172,13 +193,13 @@
     .dual-range input[type="range"]::-webkit-slider-runnable-track {
       height: 0.35rem;
       border-radius: 1rem;
-      background: #bcccdc;
+      background: transparent;
     }
 
     .dual-range input[type="range"]::-moz-range-track {
       height: 0.35rem;
       border-radius: 1rem;
-      background: #bcccdc;
+      background: transparent;
     }
 
     .dual-range input[type="range"]::-webkit-slider-thumb {
@@ -393,6 +414,9 @@
     }
 
     .results-table th button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
       padding: 0;
       border: 0;
       background: transparent;
@@ -401,6 +425,31 @@
       font-weight: 700;
       text-align: left;
       cursor: pointer;
+    }
+
+    .sort-icon {
+      width: 0.9rem;
+      height: 0.9rem;
+      flex: 0 0 auto;
+      overflow: visible;
+    }
+
+    .sort-icon path {
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+      opacity: 0.35;
+    }
+
+    th[aria-sort="ascending"] .sort-icon-up,
+    th[aria-sort="descending"] .sort-icon-down {
+      opacity: 1;
+    }
+
+    .results-table th:nth-child(n+2) button {
+      margin-left: auto;
     }
 
     .results-table td:nth-child(n+2) {
@@ -1562,7 +1611,7 @@
 <body>
   <main>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Switch to dark mode</button>
-    <h1>College-town home sales: 10 questions</h1>
+    <h1>College-town home sales</h1>
     <p class="intro">
       Answers and charts based on completed home sales in the College-town home sales dataset.
     </p>
@@ -1636,7 +1685,7 @@
           </select>
         </div>
       </div>
-      <p id="dashboard-status" class="status" role="status" aria-live="polite"></p>
+      <p id="dashboard-status" class="status" role="status" aria-live="polite">Loading sales data and preparing your dashboard...</p>
       <div class="dashboard-summary" aria-live="polite">
         <div class="summary-card"><span>Median sale price</span><strong id="dash-median">—</strong></div>
         <div class="summary-card"><span>Number of sales</span><strong id="dash-sales">—</strong></div>
@@ -1753,11 +1802,11 @@
           <caption class="dashboard-note">Click a column heading to sort. Living area and distance are medians among matching sales with reported values.</caption>
           <thead>
             <tr>
-              <th scope="col" aria-sort="ascending"><button type="button" data-sort="city">City</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort="sales">Sales</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort="median">Median price</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort="area">Median sq ft</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort="distance">Median miles</button></th>
+              <th scope="col" aria-sort="ascending"><button type="button" data-sort="city">City<svg class="sort-icon" aria-hidden="true" viewBox="0 0 16 16" focusable="false"><path class="sort-icon-up" d="m4 6 4-4 4 4"></path><path class="sort-icon-down" d="m4 10 4 4 4-4"></path></svg></button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="sales">Sales<svg class="sort-icon" aria-hidden="true" viewBox="0 0 16 16" focusable="false"><path class="sort-icon-up" d="m4 6 4-4 4 4"></path><path class="sort-icon-down" d="m4 10 4 4 4-4"></path></svg></button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="median">Median price<svg class="sort-icon" aria-hidden="true" viewBox="0 0 16 16" focusable="false"><path class="sort-icon-up" d="m4 6 4-4 4 4"></path><path class="sort-icon-down" d="m4 10 4 4 4-4"></path></svg></button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="area">Median living area (sq ft)<svg class="sort-icon" aria-hidden="true" viewBox="0 0 16 16" focusable="false"><path class="sort-icon-up" d="m4 6 4-4 4 4"></path><path class="sort-icon-down" d="m4 10 4 4 4-4"></path></svg></button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="distance">Median campus distance (mi)<svg class="sort-icon" aria-hidden="true" viewBox="0 0 16 16" focusable="false"><path class="sort-icon-up" d="m4 6 4-4 4 4"></path><path class="sort-icon-down" d="m4 10 4 4 4-4"></path></svg></button></th>
             </tr>
           </thead>
           <tbody id="dashboard-table"></tbody>
@@ -1803,7 +1852,7 @@
         some sale prices below this amount as implausible. Cities are ordered from highest to
         lowest median.
       </p>
-      <p id="status" class="status" role="status">Loading sale data...</p>
+      <p id="status" class="status" role="status">Loading sales data...</p>
       <p class="chart-key"><span class="chart-key-swatch" aria-hidden="true"></span>Highest median</p>
       <ol id="chart" class="chart" aria-label="Median sale price by city"></ol>
     </section>
@@ -1817,7 +1866,7 @@
         plotted on the same sale-price axis.
       </p>
       <p id="q2-explanation" class="method"></p>
-      <p id="q2-status" class="status" role="status">Loading sale data...</p>
+      <p id="q2-status" class="status" role="status">Loading sales data...</p>
       <div class="q2-legend" aria-label="Chart legend">
         <span class="q2-legend-item"><span class="q2-legend-marker q2-legend-marker--median" aria-hidden="true"></span>Median</span>
         <span class="q2-legend-item"><span class="q2-legend-marker q2-legend-marker--mean" aria-hidden="true"></span>Mean</span>
@@ -1833,7 +1882,7 @@
         through $5,000,000, inclusive. Rank 1 is the highest mean; ties are broken by city name.
         The data description identifies prices outside this range as implausible.
       </p>
-      <p id="q3-status" class="status" role="status">Loading sale data...</p>
+      <p id="q3-status" class="status" role="status">Loading sales data...</p>
       <div class="q3-legend" aria-label="Chart legend">
         <span class="q3-legend-item"><span class="q3-legend-marker q3-legend-marker--all" aria-hidden="true"></span>All prices</span>
         <span class="q3-legend-item"><span class="q3-legend-marker q3-legend-marker--range" aria-hidden="true"></span>$10,000–$5,000,000</span>
@@ -1851,7 +1900,7 @@
         are excluded as implausible; years come from the sale date.
         Only the campus areas with the largest and smallest percent changes are highlighted.
       </p>
-      <p id="q4-status" class="status" role="status">Loading sale data...</p>
+      <p id="q4-status" class="status" role="status">Loading sales data...</p>
       <div id="q4-axis" class="q4-axis" role="group" aria-label="Percent change scale, with zero at the center"></div>
       <ol id="q4-chart" class="q4-chart" aria-label="Percent change in median sale price by campus area from 2024 to 2025"></ol>
     </section>
@@ -1866,7 +1915,7 @@
         mark campus areas with the shortest or longest median days on market; all tied areas are
         highlighted.
       </p>
-      <p id="q5-status" class="status" role="status">Loading sale data...</p>
+      <p id="q5-status" class="status" role="status">Loading sales data...</p>
       <div id="q5-axis" class="q5-axis" role="group" aria-label="Days on market scale"></div>
       <ol id="q5-chart" class="q5-chart" aria-label="Days-on-market box plots by campus area"></ol>
     </section>
@@ -1879,7 +1928,7 @@
         $5,000,000 and a positive annual tax below 10% of that row's sale price. The price range
         excludes values the data description identifies as implausible.
       </p>
-      <p id="q6-status" class="status" role="status">Loading sale data...</p>
+      <p id="q6-status" class="status" role="status">Loading sales data...</p>
       <div id="q6-axis" class="q6-axis" role="group" aria-label="Property tax as percent of total sale price"></div>
       <ol id="q6-chart" class="q6-chart" aria-label="Property tax as a percent of total sale price by campus area, labeled by cities"></ol>
     </section>
@@ -3505,7 +3554,9 @@
           item.append(label, track, value);
           chart.appendChild(item);
         });
-        if (!results.length) chart.textContent = "No cities match these filters.";
+        if (!results.length) {
+          chart.textContent = "No city results for these filters. Try broadening a range or changing your selections.";
+        }
       };
 
       const renderComparison = () => {
@@ -3566,7 +3617,7 @@
           const row = document.createElement("tr");
           const cell = document.createElement("td");
           cell.colSpan = 5;
-          cell.textContent = "No matching sales.";
+          cell.textContent = "No sales match these filters. Try broadening a range or changing your selections.";
           row.appendChild(cell);
           body.appendChild(row);
         }
@@ -3590,6 +3641,22 @@
         };
         Object.entries(values).forEach(([key, value]) => url.searchParams.set(key, value));
         history.replaceState(null, "", url);
+      };
+
+      const updateSortHeaders = () => {
+        document.querySelectorAll(".results-table [data-sort]").forEach((button) => {
+          const header = button.closest("th");
+          const active = button.dataset.sort === sortKey;
+          header.setAttribute("aria-sort", active
+            ? (sortDirection === 1 ? "ascending" : "descending")
+            : "none");
+          button.setAttribute(
+            "aria-label",
+            active
+              ? `Sorted by ${button.firstChild.textContent.trim()}, ${sortDirection === 1 ? "ascending" : "descending"}`
+              : `Sort by ${button.firstChild.textContent.trim()}`
+          );
+        });
       };
 
       function update() {
@@ -3638,7 +3705,7 @@
         byId("dash-sales").textContent = matching.length.toLocaleString("en-US");
         byId("dashboard-status").textContent = matching.length
           ? `Showing ${matching.length.toLocaleString("en-US")} sales across ${cityResults.length} cities.`
-          : "No sales match the current filters.";
+          : "No sales match these filters. Try broadening a range or changing your selections.";
         renderMap(matching);
         renderChart(cityResults);
         renderComparison();
@@ -3680,15 +3747,11 @@
             sortKey = button.dataset.sort;
             sortDirection = sortKey === "city" ? 1 : -1;
           }
-          document.querySelectorAll(".results-table th").forEach((header) => {
-            const active = header.querySelector("button") === button;
-            header.setAttribute("aria-sort", active
-              ? (sortDirection === 1 ? "ascending" : "descending")
-              : "none");
-          });
+          updateSortHeaders();
           update();
         });
       });
+      updateSortHeaders();
       byId("theme-toggle").addEventListener("click", () => {
         const dark = document.documentElement.dataset.theme !== "dark";
         document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -3724,7 +3787,7 @@
       })
       .catch((error) => {
         [
-          "#status", "#q2-status", "#q3-status", "#q4-status", "#q5-status", "#q6-status",
+          "#dashboard-status", "#status", "#q2-status", "#q3-status", "#q4-status", "#q5-status", "#q6-status",
           "#q7-status", "#q8-status", "#q9-status", "#q10-status"
         ].forEach((selector) => {
           const status = document.querySelector(selector);

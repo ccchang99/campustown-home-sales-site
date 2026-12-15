@@ -288,6 +288,13 @@
       cursor: pointer;
     }
 
+    .map-point-leader {
+      stroke: #829ab1;
+      stroke-width: 1;
+      stroke-dasharray: 2 2;
+      pointer-events: none;
+    }
+
     .map-point:hover,
     .map-point:focus,
     .map-point.is-selected {
@@ -506,6 +513,10 @@
 
     html[data-theme="dark"] .map-grid {
       stroke: #486581;
+    }
+
+    html[data-theme="dark"] .map-point-leader {
+      stroke: #bcccdc;
     }
 
     html[data-theme="dark"] .map-state {
@@ -1044,13 +1055,13 @@
     }
 
     .q5-box--fastest {
-      border-color: #2878bd;
-      background: #2878bd;
+      border-color: #9c4221;
+      background: #c05621;
     }
 
     .q5-box--slowest {
-      border-color: #2878bd;
-      background: #2878bd;
+      border-color: #9c4221;
+      background: #c05621;
     }
 
     .q5-median {
@@ -1637,7 +1648,9 @@
           <p class="dashboard-note">
             Simplified state outlines from the
             <a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json">PublicaMundi U.S. state GeoJSON</a>.
-            Points use each city’s median sale coordinates; hover or focus a point for its name, or select it to filter.
+            Points start at each city’s median sale coordinates. Markers are shifted only as needed
+            to prevent overlap, with dashed lines showing the original positions. Hover or focus a
+            point for its name, or select it to filter.
           </p>
           <svg id="sales-map" viewBox="0 0 700 370" role="group" aria-label="Map of city locations in the United States">
             <g aria-hidden="true">
@@ -1849,7 +1862,9 @@
         Days on market is the number of days from listing to contract. Rows missing either date
         are excluded; same-day contracts count as 0 days. Boxes show the 25th–75th percentiles,
         quartiles are medians of the lower and upper halves, whiskers extend to the furthest values
-        within 1.5 × the interquartile range, and outliers are counted but not plotted.
+        within 1.5 × the interquartile range, and outliers are counted but not plotted. Orange boxes
+        mark campus areas with the shortest or longest median days on market; all tied areas are
+        highlighted.
       </p>
       <p id="q5-status" class="status" role="status">Loading sale data...</p>
       <div id="q5-axis" class="q5-axis" role="group" aria-label="Days on market scale"></div>
@@ -3379,37 +3394,90 @@
           counts.set(label, (counts.get(label) || 0) + 1);
         });
         const selectedLocation = byId("dash-location").value;
-        [...cityCoordinates.entries()].sort((a, b) => a[0].localeCompare(b[0]))
-          .forEach(([city, coordinates]) => {
-            if (!Number.isFinite(coordinates.latitude) || !Number.isFinite(coordinates.longitude)) return;
+        const points = [...cityCoordinates.entries()]
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .filter(([, coordinates]) =>
+            Number.isFinite(coordinates.latitude) && Number.isFinite(coordinates.longitude))
+          .map(([city, coordinates]) => {
+            const count = counts.get(city) || 0;
             const x = 30 + ((coordinates.longitude + 125) / 60) * 640;
             const y = 20 + ((50 - coordinates.latitude) / 25) * 320;
-            const count = counts.get(city) || 0;
-            const point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-            point.setAttribute("cx", String(x));
-            point.setAttribute("cy", String(y));
-            point.setAttribute("r", String(Math.min(13, 4 + Math.sqrt(count) / 5)));
-            point.setAttribute("class", `map-point${count === 0 ? " is-empty" : ""}${selectedLocation === `city:${city}` ? " is-selected" : ""}`);
-            point.setAttribute("tabindex", "0");
-            point.setAttribute("role", "button");
-            point.setAttribute("aria-label", `${city}: ${count.toLocaleString("en-US")} matching sales. Select this city.`);
-            const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-            title.textContent = `${city}: ${count.toLocaleString("en-US")} matching sales`;
-            point.appendChild(title);
-            const selectCity = () => {
-              byId("dash-location").value = selectedLocation === `city:${city}` ? "all" : `city:${city}`;
-              update();
+            return {
+              city,
+              count,
+              anchorX: x,
+              anchorY: y,
+              x,
+              y,
+              radius: Math.min(13, 4 + Math.sqrt(count) / 5)
             };
-            point.addEventListener("click", selectCity);
-            point.addEventListener("keydown", (event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                selectCity();
-              }
-            });
-            group.appendChild(point);
-
           });
+        for (let iteration = 0; iteration < 80; iteration += 1) {
+          let hasOverlap = false;
+          points.forEach((point, index) => {
+            points.slice(index + 1).forEach((other, offset) => {
+              let dx = other.x - point.x;
+              let dy = other.y - point.y;
+              let distance = Math.hypot(dx, dy);
+              const minimumDistance = point.radius + other.radius + 3;
+              if (distance >= minimumDistance) return;
+              hasOverlap = true;
+              if (distance === 0) {
+                const angle = ((index + offset + 1) * 2.399963229728653) % (Math.PI * 2);
+                dx = Math.cos(angle);
+                dy = Math.sin(angle);
+                distance = 1;
+              }
+              const displacement = (minimumDistance - distance) / 2;
+              point.x -= (dx / distance) * displacement;
+              point.y -= (dy / distance) * displacement;
+              other.x += (dx / distance) * displacement;
+              other.y += (dy / distance) * displacement;
+              point.x = Math.min(670 - point.radius, Math.max(30 + point.radius, point.x));
+              point.y = Math.min(340 - point.radius, Math.max(20 + point.radius, point.y));
+              other.x = Math.min(670 - other.radius, Math.max(30 + other.radius, other.x));
+              other.y = Math.min(340 - other.radius, Math.max(20 + other.radius, other.y));
+            });
+          });
+          if (!hasOverlap) break;
+        }
+
+        points.forEach(({ anchorX, anchorY, x, y }) => {
+          if (Math.hypot(x - anchorX, y - anchorY) <= 2) return;
+          const leader = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          leader.setAttribute("class", "map-point-leader");
+          leader.setAttribute("x1", String(anchorX));
+          leader.setAttribute("y1", String(anchorY));
+          leader.setAttribute("x2", String(x));
+          leader.setAttribute("y2", String(y));
+          leader.setAttribute("aria-hidden", "true");
+          group.appendChild(leader);
+        });
+        points.forEach(({ city, count, x, y, radius }) => {
+          const point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          point.setAttribute("cx", String(x));
+          point.setAttribute("cy", String(y));
+          point.setAttribute("r", String(radius));
+          point.setAttribute("class", `map-point${count === 0 ? " is-empty" : ""}${selectedLocation === `city:${city}` ? " is-selected" : ""}`);
+          point.setAttribute("tabindex", "0");
+          point.setAttribute("role", "button");
+          point.setAttribute("aria-label", `${city}: ${count.toLocaleString("en-US")} matching sales. Select this city.`);
+          const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+          title.textContent = `${city}: ${count.toLocaleString("en-US")} matching sales`;
+          point.appendChild(title);
+          const selectCity = () => {
+            byId("dash-location").value = selectedLocation === `city:${city}` ? "all" : `city:${city}`;
+            update();
+          };
+          point.addEventListener("click", selectCity);
+          point.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectCity();
+            }
+          });
+          group.appendChild(point);
+        });
       };
 
       const renderChart = (cityResults) => {

@@ -2,7 +2,7 @@
 
 ## What this site is for
 
-_Understand mean and median sale prices for every city in the College-town home sales dataset._
+_Understand the College-town home sales dataset._
 
 ## Live site
 
@@ -10,11 +10,11 @@ ccchang99.github.io/campustown-home-sales-site/
 
 ## Data notes
 
-_Sales under $10,000 are excluded because the data description identifies them as impossible prices._
+_Sales under $10,000 are excluded because the data description identifies them as impossible prices. Other details can be found in the "Data and Methods" section of the website._
 
 ## Tools used
 
-_GitHub Copilot._
+_GitHub Copilot, Copilot Auto._
 
 ## Citation
 
